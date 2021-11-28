@@ -1,0 +1,42 @@
+{
+  "name": "m3u8app",
+  "version": "1.0.0",
+  "description": "m3u8Downloader",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "chcp 65001 & electron index.js",
+    "pack": "electron-builder --win --ia32 --x64",
+    "pack64": "electron-builder --win --x64",
+    "pack32": "electron-builder --win --ia32",
+    "dist": "electron-builder"
+  },
+  "author": "刘丕水",
+  "license": "ISC",
+  "devDependencies": {
+    "electron": "^10.4.7",
+    "electron-builder": "^20.44.4"
+  },
+  "build": {
+    "appId": "com.qk6080",
+    "asar": false,
+    "productName": "m3u8下载器",
+    "mac": {
+      "category": "your.app.category.type"
+    },
+    "win": {
+      "icon": "app/img/icon.ico",
+      "requestedExecutionLevel": "highestAvailable"
+    }
+  },
+  "dependencies": {
+    "bufferutil": "^4.0.5",
+    "form-data": "^3.0.0",
+    "got": "^11.8.2",
+    "m3u8utils": "^1.0.2",
+    "request": "^2.88.2",
+    "url-parse": "^1.5.3",
+    "utf-8-validate": "^5.0.7",
+    "ws": "^7.4.5"
+  }
+}

@@ -1,0 +1,17 @@
+// console.log('child pid: ' + process.pid);
+let m3u8Utils = require('m3u8utils');
+// console.log(m3u8Utils);
+
+process.on('message', function(msg){
+    let downloadNum = 0;
+    m3u8Utils.downloadM3u8(msg.m3u8Url, msg.destPath, function (mediaData, TsInfo, pathTarget, segmentsOrder, parseM3u8RstSegmentsOrg, TsInfoKeyMethod, cryptoKey, cryptoIv) {
+        downloadNum++;    
+        // var str_next = '░', str_over ='█' ,total = 80;
+        // var str_over_length = parseInt(downloadNum / parseM3u8RstSegmentsOrg.length * 80);
+        // log((downloadNum / parseM3u8RstSegmentsOrg.length * 100).toFixed(2)+'%' + str_over.repeat(str_over_length) + str_next.repeat(80 - str_over_length) + downloadNum + '/' + parseM3u8RstSegmentsOrg.length);
+        process.send({over: downloadNum ,total:parseM3u8RstSegmentsOrg.length});
+        return mediaData;
+    })
+    
+    // console.log('child get message: ' + JSON.stringify(msg));
+});

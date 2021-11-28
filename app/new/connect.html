@@ -1,0 +1,1652 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>佳衡科技</title>
+    <META HTTP-EQUIV="Pragma" CONTENT="no-cache">
+    <META HTTP-EQUIV="Cache-Control" CONTENT="no-cache">
+    <META HTTP-EQUIV="Expires" CONTENT="0">
+    <link rel="stylesheet" href="css/layer.css">
+    <link rel="stylesheet" href="styles/login.css">
+    <script>
+        window.nodeRequire = require;
+        delete window.require;
+        delete window.exports;
+        delete window.module;
+    </script>
+    <script>
+        let Y = {
+            electron: nodeRequire('electron'),
+            fs: nodeRequire('fs'),
+            path: nodeRequire('path'),
+            os: nodeRequire('os'),
+            request: nodeRequire('request'),
+            net: nodeRequire('net')
+        }
+    </script>
+    <style>
+        :root {
+            --bs-gray-light: #f2f2f2;
+            --bs-blue: #3E71DC;
+            --bs-indigo: #6610f2;
+            --bs-purple: #6f42c1;
+            --bs-pink: #d63384;
+            --bs-red: #dc3545;
+            --bs-orange: #fd7e14;
+            --bs-yellow: #ffc107;
+            --bs-green: #198754;
+            --bs-teal: #20c997;
+            --bs-cyan: #0dcaf0;
+            --bs-white: #fff;
+            --bs-gray: #6c757d;
+            --bs-gray-dark: #343a40;
+            --bs-primary: #0d6efd;
+            --bs-secondary: #6c757d;
+            --bs-success: #198754;
+            --bs-info: #0dcaf0;
+            --bs-warning: #ffc107;
+            --bs-danger: #cc0000;
+            --bs-light: #f8f9fa;
+            --bs-dark: #212529;
+        }
+
+        * {
+            padding: 0;
+            margin: 0;
+        }
+
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--bs-dark);
+        }
+
+        body {
+            background: #fff !important;
+        }
+
+        /* 新样式重构开始 */
+        .panel-main {
+            box-sizing: border-box;
+            padding: 0 20px;
+        }
+
+        .panel-main .hd {
+            padding: 5px;
+            line-height: 30px;
+            color: var(--bs-dark);
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .panel-main .hd_r{
+            display: flex;
+        }
+        .panel-main .hd_r .item{
+            padding: 0 10px;
+            height: 29px;
+            color: #fff;
+            font-size: 13px;
+            background: var(--bs-blue);
+            cursor: pointer;
+            user-select: none;
+            margin-left: 10px;
+        }
+        
+        .panel-main .hd_r .icon {
+            width: 15px;
+            height: 15px;
+            background: url(images/config.png) no-repeat;
+            display: inline-block;
+            vertical-align: middle;
+            margin:-4px 2px 0 0;
+        }
+        .panel-main .hd_r .item-switch .icon{
+            background-image: url(images/login.png);
+            background-size: contain;
+        }
+        .panel-main .bd {
+            color: var(--bs-gray);
+            min-height: 96px;
+            padding-top: 10px;
+            box-sizing: border-box;
+        }
+
+        .panel-main .bd .notice {
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            height: 65%;
+            padding-top: 20px;
+        }
+
+        .panel-main .bd .deviceAll {
+            position: relative;
+            overflow-y: auto;
+            display: flex;
+            justify-content: flex-start;
+            align-items: flex-start;
+            flex-flow: row wrap;
+        }
+
+        .panel-main .bd .deviceAll .item {
+            margin: 0 8px 10px 0;
+            background: var(--bs-orange);
+            color: #fff;
+            height: 31px;
+            line-height: 31px;
+            width: 68px;
+            text-align: center;
+            border-radius: 4px;
+            box-shadow: 0 0 2px rgba(0, 0, 0, .2);
+        }
+
+        .panel-main .bd .deviceAll .item.error {
+            background: var(--bs-danger);
+        }
+
+        .panel-main .bd .deviceAll .item.success {
+            background: var(--bs-green);
+        }
+
+        .panel-main .bd .deviceAll .item.unknownState {
+            background: var(--bs-orange);
+        }
+
+        .panel-main .ft {
+            color: var(--bs-gray);
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+        }
+
+        .panel-main .ft_l {
+            display: flex;
+            justify-content: flex-start;
+        }
+
+        .panel-main .ft_l .item {
+            margin: 0 5px;
+        }
+
+        .panel-main .ft .status_success {
+            width: 15px;
+            height: 15px;
+            display: inline-block;
+            vertical-align: middle;
+            background: var(--bs-green);
+            margin: -4px 5px 0;
+            border-radius: 2px;
+        }
+
+        .panel-main .ft .status_warning {
+            width: 15px;
+            height: 15px;
+            display: inline-block;
+            vertical-align: middle;
+            background: var(--bs-orange);
+            margin: -4px 5px 0;
+            border-radius: 2px;
+        }
+
+        .panel-main .ft .status_error {
+            width: 15px;
+            height: 15px;
+            display: inline-block;
+            vertical-align: middle;
+            background: var(--bs-danger);
+            border-radius: 2px;
+            margin: -4px 5px 0;
+        }
+
+        .panel-main .ft_r {
+            color: var(--bs-green);
+        }
+
+        .panel-main .ft_r.error {
+            color: var(--bs-danger);
+        }
+
+        .login-wp {
+            background: #fff;
+            height: 100%;
+            width: 100%;
+            position: absolute;
+            overflow: hidden;
+            top: 0;
+            left: 0;
+            margin: 0;
+            border-radius: 0;
+            color: var(--bs-dark);
+            z-index: 999;
+        }
+
+        .login-wp .login {
+            width: 420px;
+            height: 240px;
+            background: var(--bs-gray-light);
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            margin: -120px 0 0 -210px;
+            color: var(--bs-dark);
+            box-sizing: border-box;
+        }
+
+        .login-wp .login .hd {
+            font-size: 14px;
+            padding: 27px 20px 10px;
+            font-weight: normal;
+        }
+
+        .login-wp .login .bd .item {
+            display: flex;
+            justify-content: flex-start;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+
+        .login-wp .login .bd label {
+            width: 88px;
+            text-align: right;
+            box-sizing: border-box;
+            padding-right: 10px;
+            font-size: 14px;
+        }
+
+        .login-wp .login .bd .item .input_text {
+            border: 1px solid #ccc;
+            background: #fff;
+            width: 286px;
+            color: var(--bs-gray-dark);
+            border-radius: 4px;
+        }
+
+        .login-wp .login .bd .item .input_text::-webkit-input-placeholder {
+            color: #ccc;
+        }
+
+        .login-wp .ft {
+            display: flex;
+            justify-content: center;
+            padding: 0;
+        }
+
+        .login-wp .ft .btn {
+            color: var(--bs-dark);
+            width: 106px;
+            height: 35px;
+            border: 1px solid #ccc;
+            background: #fff;
+            border-radius: 4px;
+            margin: 0 18px;
+            cursor: pointer;
+        }
+
+        .login-wp .ft .btn-login {
+            color: var(--bs-dark);
+            font-size: 14px;
+            box-shadow: none;
+        }
+
+        /* 新样式重构结束 */
+
+        /*日志面板*/
+        .connectedLog {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 376px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, .5);
+            background: #fff;
+            display: flex;
+            flex-flow: column;
+            justify-content: flex-start;
+        }
+
+        .connectedLog .switch_tab {
+            height: 40px;
+            background: #f2f2f2;
+            border-bottom: 1px solid #ccc;
+            line-height: 40px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .connectedLog .switch_tab span {
+            float: left;
+            padding: 0 5px;
+            height: 40px;
+        }
+
+        .connectedLog .switch_tab .curr {
+            font-weight: bold;
+        }
+
+        .connectedLog .switch_content {
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .connectedLog .switch_content_inner {
+            font-size: 12px;
+            position: relative;
+            height: 100%;
+            overflow-y: auto;
+        }
+
+        .connectedLog .switch_content .item {
+            color: #007b3d;
+            padding: 6px 20px;
+            word-break: break-all;
+        }
+
+        .connectedLog .switch_content .error {
+            color: rgb(107, 9, 9);
+        }
+
+        .connectedLog .switch_content .heartbeat {
+            color: #666;
+        }
+
+        .connectedLog .resize {
+            background: #000;
+            height: 3px;
+            cursor: s-resize;
+            position: absolute;
+            width: 100%;
+            opacity: .8;
+        }
+
+        .connectedLog .resize:hover {
+            opacity: .75;
+        }
+
+        /*灌装记录*/
+        #guanzhuang {
+            font-size: 11px;
+        }
+
+        #guanzhuang table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        #guanzhuang thead {
+            text-align: center;
+            font-weight: bold;
+        }
+
+        #guanzhuang tbody td {
+            text-align: center;
+            line-height: 1.5;
+        }
+
+        #guanzhuang tbody tr:hover td {
+            background: #ccc;
+        }
+        #appStart {
+            position: fixed;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            left: 0;
+            background: #fff;
+            z-index: 999998;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="appStart"></div>
+    <div class="panel-main">
+        <div class="hd" style="display: none;">
+            <div class="hd_l">设备连接状态</div>
+            <div class="hd_r">
+                <div class="item item-refresh_device" style="display: none;">
+                    刷新设备列表
+                 </div>
+                 <div class="item item-switch" style="display: none;">
+                    <span class="icon"></span>切换登录
+                </div>
+                <div class="item item-connect">
+                    <span class="icon"></span>连接设置
+                </div>
+            </div>
+        </div>
+        <div class="bd">
+            <div class="notice">暂无设备，请先进行连接设置!</div>
+            <div class="deviceAll" id="deviceAll" style="display: none;">
+                <div :class="[{item:true,error:item.error==1,success:item.error==2,unknownState:item.error==3||item.error==4}]"
+                    v-for="(item,index) in lists" :key="index">
+                    {{item.device_id}}号秤
+                    <div class="tip" v-if="item.error==1">{{item.msg}}</div>
+                </div>
+            </div>
+        </div>
+        <div class="ft">
+            <div class="ft_l">
+                连接状态说明: <div class="item"><span class="status_success"></span>已连接</div>
+                <div class="item"><span class="status_warning"></span>连接异常</div>
+                <div class="item"><span class="status_error"></span>断开连接</div>
+            </div>
+            <div class="ft_r error">
+                采集器已断开
+            </div>
+        </div>
+    </div>
+    <!---链接后展示panel--->
+    <div class="connectedLog">
+        <div class="resize"></div>
+        <div class="switch_tab">
+            <span class="curr">日志</span>
+            <span>数据采集监控</span>
+            <span>灌装记录监控</span>
+            <span>云服务器返回记录监控</span>
+            <span>无效指令</span>
+            <span>原始数据</span>
+            <span style="display: none;">手动给采集器发送指令</span>
+            <span>导出数据</span>
+        </div>
+        <div class="switch_content">
+            <div class="switch_content_inner">
+                <div class="items" id="rizhi">
+                    <div :class="[{item:true},{error:msgObj.error}]" v-for="msgObj in lists">
+                        时间：{{msgObj.time}}，消息：{{msgObj.msg}}
+                    </div>
+                </div>
+                <div class="items" id="jiankong" style="display: none;">
+                    <div :class="[{item:true},{error:msgObj.error==1},{heartbeat:msgObj.error==2}]"
+                        v-for="msgObj in lists">
+                        时间：{{msgObj.time}}，消息：{{msgObj.msg}}
+                    </div>
+                </div>
+                <div class="items" id="guanzhuang" style="display: none;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <td>行号</td>
+                                <td>采集时间</td>
+                                <td>秤号</td>
+                                <td>客户号</td>
+                                <td>气瓶条码</td>
+                                <td>灌装方式</td>
+                                <td>灌装模式</td>
+                                <td>开始时间</td>
+                                <td>结束时间</td>
+                                <td>充前重量</td>
+                                <td>充后重量</td>
+                                <td>设定重量</td>
+                                <td>显示净重</td>
+                                <td>实际净重</td>
+                                <td>工号</td>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr v-for="(msgObj,index) in lists" :key="index">
+                                <td>{{lists.length-index}}</td>
+                                <td>{{msgObj.timeCaiji}}</td>
+                                <td>{{msgObj.device_id}}</td>
+                                <td>{{msgObj.CustomerNum}}</td>
+                                <td>{{msgObj.Code}}</td>
+                                <td>{{msgObj.FillMODE}}</td>
+                                <td>{{msgObj.filling_type}}</td>
+                                <td>{{msgObj.TimeStart}}</td>
+                                <td>{{msgObj.Time}}</td>
+                                <td>{{msgObj.actualbottleweight}}</td>
+                                <td>{{msgObj.actualtotalweight}}</td>
+                                <td>{{msgObj.actualSetweight}}</td>
+                                <td>{{msgObj.actualJingZweight}}</td>
+                                <td>{{msgObj.actualnetweight}}</td>
+                                <td>{{msgObj.UseNum}}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="items" id="jiankongYun" style="display: none;">
+                    <div :class="[{item:true},{error:msgObj.error==1}]" v-for="msgObj in lists">
+                        时间：{{msgObj.time}}，消息：{{msgObj.msg}}
+                    </div>
+                </div>
+                <div class="items" id="wuxiaozhiling" style="display: none;">
+                    <div :class="[{item:true},{error:msgObj.error==1}]" v-for="msgObj in lists">
+                        时间：{{msgObj.time}}，消息：{{msgObj.msg}}
+                    </div>
+                </div>
+                <div class="items" style="display: none;" id="yuanshi">
+                    <div v-for="msgObj in lists">
+                        <pre>
+                            {{msgObj.msg}}
+                        </pre>
+                        ***************************************************
+                    </div>
+                </div>
+                <div class="items" style="padding: 20px;display: none;" id="shoudongzhilingBox">
+                    <textarea name="" cols="30" rows="2" style="width: 747px;padding:10px;font-size: 16px;"
+                        id="shoudongzhiling"></textarea>
+                    <input type="button" style="width: 100px;height: 40px;cursor: pointer;" id="shoudongzhilingSubmit"
+                        value="发送">
+                    <br />
+                    <strong style="font-size: 14px;">已发送历史命令：</strong>
+                    <div :class="[{item:true},{error:msgObj.error==1}]" v-for="msgObj in lists">
+                        时间：{{msgObj.time}}，消息：{{msgObj.msg}}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/jquery.js"></script>
+    <script src="js/layer/layer.js"></script>
+    <script src="js/vue.min.js"></script>
+    <script src="js/lodash.min.js"></script>
+    <script src="js/md5.js"></script>
+    <script type="text/javascript">
+        const ipcRenderer = Y.electron.ipcRenderer;
+        ipcRenderer.on('deviceRefresh',(event,message) => {
+            if(message){
+                functions.refresh_deviceList();
+            }
+        });
+        // ipcRenderer.sendToHost('doscript','console.log(Y)'); // 向原生发送信息
+        $("#appStart").hide(0);
+        const TIMESLEEP = 200;//下发指令间隔，默认400毫秒发一次
+        const SERVERTIMEURL = window.localStorage.getItem('server')+'/WebApi/Centre/GetTime';//获取服务器时间的API地址
+        const WEBSOCKETURL = function () {
+            var wsurl = window.localStorage.getItem('wsServerIp')+'/Chat?type=c&name=' + $.parseJSON(localStorage.getItem('userinfo')).username + "&password=" + hex_md5($.parseJSON(localStorage.getItem('userinfo')).password);
+            return wsurl;
+        };//服务器websocket的url地址
+        const DEVICELISTAPI = window.localStorage.getItem('server')+'/WebApi/Centre/GetScaleList';
+        let isRecordHeartbeat = false; //是否记录心跳，（记录心跳称多的时候日志保存计算量大，默认不记录心跳）
+        let yanchiTimeCount = 0; //设置下发到秤指令延迟
+        //充装记录字段
+        const fillingRecordKeys = ['type', 'Code', 'device_id', 'CustomerNum', 'UseNum', 'FillMODE', 'FillErrMODE', 'actualJingZweight', 'actualnetweight', 'actualbottleweight', 'actualtotalweight', 'actualSetweight', 'TimeStart', 'Time', 'token'];
+        //记录服务器时间和本地的差值;时间 = 此刻时间+服务器时间-获取到的本地时间
+        window.serverTimeToNow = 0;
+        //获取时间
+        var timeCount = function (num) {
+            return num < 10 ? '0' + num : num;
+        }
+        var getTime = function () {
+            var timeObj = new Date(new Date().getTime() + window.serverTimeToNow);
+            return timeObj.getFullYear() + '-' + timeCount(timeObj.getMonth() + 1) + '-' + timeCount(timeObj.getDate()) + ' ' + timeCount(timeObj.getHours()) + ':' + timeCount(timeObj.getMinutes()) + ':' + timeCount(timeObj.getSeconds());
+        }
+        var getTimeForSaveData = function () {
+            var timeObj = new Date(new Date().getTime() + window.serverTimeToNow);
+            return timeObj.getFullYear() + '-' + timeCount(timeObj.getMonth() + 1) + '-' + timeCount(timeObj.getDate());
+        }
+        var getTimeForDevice = function () {
+            var timeObj = new Date(new Date().getTime() + window.serverTimeToNow);
+            return timeObj.getFullYear() + '' + timeCount(timeObj.getMonth() + 1) + '' + timeCount(timeObj.getDate()) + '' + timeCount(timeObj.getHours()) + '' + timeCount(timeObj.getMinutes()) + '' + timeCount(timeObj.getSeconds());
+        }
+
+        //记录第一次主动邀请心跳，用于判断设备状态
+        var isFirstYaoqingHeartBeat = false;
+        //获取服务器时间和本地时间对比，相差
+        Y.request.post({
+            url: SERVERTIMEURL, form: {
+                data: ''
+            }
+        }, function (error, response, body) {
+            try {
+                window.serverTimeToNow = new Date($.parseJSON(body)[0].msg).getTime() - new Date().getTime();
+            } catch (e) {
+
+            }
+        })
+
+        $(function () {
+            //拖拽调整日志面板高度
+            var isCanMove = false;
+            var orgClientY = 0;
+            var orgHeight = 0;
+            $(".connectedLog .resize").on('mousedown', function (e) {
+                isCanMove = true;
+                orgClientY = e.clientY;
+                orgHeight = $(".connectedLog").height();
+            });
+            $("*").on('mousemove', function (e) {
+                if (isCanMove) {
+                    $(".connectedLog").height(orgHeight + orgClientY - e.clientY);
+                }
+            })
+            $("*").on('mouseup', function () {
+                isCanMove = false;
+            });
+            $(".connectedLog .switch_tab span").click(function () {
+                //日志切换
+                if ($(this).text().indexOf('导出数据') !== -1) {
+                    //if(Y.electron.remote.dialog.showMessageBoxSync({buttons:['确定','取消'],defaultId:0,message:'确定要导出数据？'})==0){
+                    functions.dataBaseSave(function (dir) {
+                        try {
+                            Y.electron.remote.shell.openItem(dir);
+                        } catch (e) {
+
+                        }
+                    })
+                    // }
+                } else {
+                    var index = $(this).index();
+                    $(this).siblings().removeClass('curr').end().addClass('curr');
+                    $(".connectedLog .switch_content .items").hide(0).eq(index).show(0);
+                }
+            });
+        });
+        deviceAllVue = new Vue({
+            el: "#deviceAll",
+            data: {
+                lists: [
+                    // {
+                    //     device_id:'01',
+                    //     error:0,//0刚登录获取列表 1,有错误,2,无错误，3未知（充装中或者是其他不稳定状态）,4连接采集器第一次主动邀请心跳，状态未知
+                    //     msg:''
+                    // }
+                ]
+            }
+        });
+        yuanshiVue = new Vue({
+            el: "#yuanshi",
+            data: {
+                lists: []
+            }
+        });
+        rizhiVue = new Vue({
+            el: "#rizhi",
+            data: {
+                lists: [
+                    // {
+                    //         time:'2021-07-18 14:16:22',
+                    //         msg:"连接中",
+                    //         error:1 //是否错误消息
+                    //     }
+                ]
+            }
+        });
+        jiankongVue = new Vue({
+            el: "#jiankong",
+            data: {
+                lists: [
+                    //error:0;//0无错误，1，有错误，2是心跳
+                    // {
+                    //         time:'2021-07-18 14:16:22',
+                    //         msg:"连接中",
+                    //         error:1 //是否错误消息
+                    //     }
+                ]
+            }
+        });
+        guanzhuangVue = new Vue({
+            el: "#guanzhuang",
+            data: {
+                lists: [
+                ]
+            }
+        });
+        jiankongYunVue = new Vue({
+            el: "#jiankongYun",
+            data: {
+                lists: [
+                    // {
+                    //         time:'2021-07-18 14:16:22',
+                    //         msg:"连接中",
+                    //         error:1 //是否错误消息
+                    //     }
+                ]
+            }
+        });
+        wuxiaozhilingVue = new Vue({
+            el: "#wuxiaozhiling",
+            data: {
+                lists: [
+                    // {
+                    //         time:'2021-07-18 14:16:22',
+                    //         msg:"连接中",
+                    //         error:1 //是否错误消息
+                    //     }
+                ]
+            }
+        });
+        shoudongzhilingBoxVue = new Vue({
+            el: "#shoudongzhilingBox",
+            data: {
+                lists: [
+                    // {
+                    //         time:'2021-07-18 14:16:22',
+                    //         msg:"连接中",
+                    //         error:1 //是否错误消息
+                    //     }
+                ]
+            }
+        });
+        //连接服务器
+        ws = '';
+        var loginIn = function () {
+            //登录逻辑
+            ws = '';
+            try {
+                ws = new WebSocket(WEBSOCKETURL());
+            } catch (e) {
+                rizhiVue.$data.lists.unshift({
+                    time: getTime(),
+                    msg: '连接服务器失败，请检查您的网络连接!',
+                    error: 1
+                });
+            }
+            ws.onopen = function () {
+                rizhiVue.$data.lists.unshift({
+                    time: getTime(),
+                    msg: '开始连接服务器...',
+                    error: 0
+                });
+            }
+            ws.onmessage = function (evt) {
+                 console.log(evt)
+                if (evt.data == '连接成功') {
+                    ipcRenderer.sendToHost('isConnectToServer',true); // 向原生发送信息
+                    $(".panel-main .notice").hide(0);
+                    setTimeout(function () {
+                        //获取列表
+                        rizhiVue.$data.lists.unshift({
+                            time: getTime(),
+                            msg: '加载设备列表...',
+                            error: 0
+                        });
+                        //加载设备列表
+                        functions.refresh_deviceList();
+                        tcpClientConnect();
+                        $(".connectedLog").animate({ height: '379px' }, 200);
+                    }, 100);
+                    layer.msg('连接服务器成功！');
+                   // $(".connectedLog .switch_tab span:contains('发送指令')").show();
+                    rizhiVue.$data.lists.unshift({
+                        time: getTime(),
+                        msg: '连接服务器成功',
+                        error: 0
+                    });
+                    return;
+                }
+                //$("#messageServer").html($("#messageServer").html() + evt.data);
+                try {
+                    yanchiTimeCount++;
+                    setTimeout(() => {
+                        yanchiTimeCount--;
+                        window.tcpClient && window.tcpClient.write(evt.data);
+                        if(evt.data.indexOf('heartbeat')!==-1){
+                            if(isRecordHeartbeat){
+                                jiankongYunVue.$data.lists.unshift({
+                                    time: getTime(),
+                                    msg: evt.data,
+                                    error: 0
+                                });
+                            }
+                        }else{
+                            jiankongYunVue.$data.lists.unshift({
+                                time: getTime(),
+                                msg: evt.data,
+                                error: 0
+                            });
+                        }
+                    }, TIMESLEEP * yanchiTimeCount);
+
+                } catch (e) {
+                    jiankongYunVue.$data.lists.unshift({
+                        time: getTime(),
+                        msg: '数据下发到采集器失败：' + evt.data,
+                        error: 1
+                    });
+                }
+            }
+            ws.onclose = function (evt) {
+                ws = '';
+                deviceAllVue.$data.lists = [];
+                isLogining = false;
+                $("#deviceAll").hide(0);
+                $(".panel-main .bd .notice").css('display','flex');
+                $(".connectedLog .switch_tab span:contains(发送指令)").hide(0);
+
+                if (evt.code == 1006 && evt.reason == '') {
+                    rizhiVue.$data.lists.unshift({
+                        time: getTime(),
+                        msg: '服务器连接失败，请检查网络链接...',
+                        error: 1
+                    });
+                    layer.msg('服务器连接失败，请检查网络链接...');
+                } else {
+                    rizhiVue.$data.lists.unshift({
+                        time: getTime(),
+                        msg: evt.reason,
+                        error: 1
+                    });
+                    layer.msg(evt.reason);
+                }
+                try {
+                    if (window.tcpClient) {
+                        window.tcpClient.destroy();
+                        rizhiVue.$data.lists.unshift({
+                            time: getTime(),
+                            msg: '已断开与采集器的连接',
+                            error: 0
+                        });
+                    }
+                    $("html").removeClass('page-loginin');
+                } catch (e) {
+                    rizhiVue.$data.lists.unshift({
+                        time: getTime(),
+                        msg: e.message,
+                        error: 1
+                    });
+                }
+                ipcRenderer.sendToHost('isConnectToServer',false); // 向原生发送信息
+            }
+        }
+
+        //连接网关
+        function tcpClientConnect () {
+            window.tcpClient&&window.tcpClient.destroy();
+            window.tcpClient = new Y.net.Socket();
+            window.tcpClient.setTimeout(90 * 1000);//将套接字设置为在套接字上 timeout 毫秒不活动后超时。 默认情况下 net.Socket 没有超时。
+            var tcpServerIp = $.parseJSON(localStorage.getItem('caijiqiInfo')).ip;
+            var tcpServerPort = $.parseJSON(localStorage.getItem('caijiqiInfo')).port;
+            console.log(tcpServerIp, tcpServerPort);
+            window.tcpClient.connect(tcpServerPort, tcpServerIp, () => {
+                layer.msg('连接采集器成功');
+                rizhiVue.$data.lists.unshift({
+                    time: getTime(),
+                    msg: '连接采集器成功',
+                    error: 0
+                });
+                $(".panel-main .ft .ft_r").removeClass('error');
+                $(".panel-main .ft .ft_r").text('采集器已连接');
+                //连接成功主动邀请心跳
+                if (window.tcpClient) {
+                    if (window.tcpClient.write) {
+                        isFirstYaoqingHeartBeat = true;
+                        functions.ComheartbeatFun('AA');
+                    }
+                }
+            });
+            // tcpClient.on('data', function(data){
+            //     ws.send(data.toString());
+            // });
+            window.tcpClient.on('data', function (data) {
+
+                // console.log(data.toString());
+                /*
+                如果 data字符串既有前花括号"{"又有后花括号"}"
+                  $.parseJSON不失败直接发送到服务器
+                  失败 发送{error:失败的字符串}到服务器
+                  结束
+
+                如果有device_id
+                    如果有device_id值则压入tcpClientReceivePre 
+                    如果没有device_id值，写入错误日志
+                    结束
+
+                如果有token
+                    如果有token值则从tcpClientReceivePre查找对应的device_id如果有拼合起来
+                        如果有后花括号"}",从tcpClientReceivePre删除对应数据
+                          $.parseJSON不失败直接发送到服务器
+                          失败 发送{error:失败的字符串}到服务器
+                        如果没有后花括号，tcpClientReceivePre原有字符串替换为拼合起来的字符串
+                    如果没有token值，则从,写入错误日志
+                    结束
+
+                如果既没有device_id又没有token则写入错误日志
+                
+                */
+                var dataStr = data.toString('utf8');
+                //充装数据如果完整，删除数组里对应device_id的数据
+                if (dataStr.indexOf('FillingDate') !== -1) {
+                    let calcNum = {};
+                    for (var i = 0; i < dataStr.length; i++) {
+                        calcNum[dataStr[i]] = calcNum[dataStr[i]] || 0;
+                        calcNum[dataStr[i]]++;
+                    }
+                    if (typeof (calcNum['{']) !== 'undefined' && typeof (calcNum['}']) !== 'undefined') {
+                        if (calcNum['{'] === 1 && calcNum['}'] === 1) {
+                            //如果是一条完整的数据，则删除数组里对应device_id的数据
+                            for (let i = 0; i < tcpClientReceivePre.length; i++) {
+                                var device_id = 0;
+                                try {
+                                    device_id = $.parseJSON(dataStr).device_id
+                                } catch (e) {
+                                }
+                                if (tcpClientReceivePre[i].device_id == device_id) {
+                                    tcpClientReceivePre.splice(i, 1);
+                                }
+                            }
+                        }
+                    }
+                }
+                //心跳拼接
+                if (dataStr.indexOf('heartbeat') !== -1) {
+                    //如果是心跳
+                    if (dataStr.indexOf('{') === -1 || dataStr.indexOf('}') === -1) {
+                        //如果没有前花括号{，或者后花括号}
+                        device_id_Num = dataStr.match(/\"device_id\":\s*\"(\d+)/);
+                        var heartbeatObj = {
+                            type: 'heartbeat',
+                            time: getTimeForDevice().substr(2),
+                        };
+                        if (device_id_Num && device_id_Num.length == 2) {
+                            heartbeatObj.device_id = device_id_Num[1];
+                            heartbeatObj.token = device_id_Num[1];
+                        }
+                        dataStr = JSON.stringify(heartbeatObj);
+                    }
+                }
+                if(dataStr.indexOf('heartbeat')!==-1){
+                    if(isRecordHeartbeat){
+                        yuanshiVue.$data.lists.push({
+                            time: getTime(),
+                            msg: dataStr,
+                            error: 1
+                        });
+                    }
+                }else{
+                    yuanshiVue.$data.lists.push({
+                        time: getTime(),
+                        msg: dataStr,
+                        error: 1
+                    });
+                }
+
+                if (dataStr.indexOf('{') !== -1 && dataStr.indexOf('}') !== -1) {
+                    var dataArrCurr = dataStr.split('}');
+                    for (var i = 0; i < dataArrCurr.length; i++) {
+                        if (dataArrCurr[i] != '') {
+                            functions.sendDataToYun(dataArrCurr[i] + '}');
+                        }
+                    }
+                } else if (dataStr.indexOf('device_id') !== -1) {
+                    var device_id_Num = dataStr.match(/\"device_id\":\s*\"(\d+)/);
+                    if (device_id_Num.length == 2) {
+                        //长度为2即匹配到了id号
+                        tcpClientReceivePre.push({
+                            device_id: device_id_Num[1],
+                            receiveStr: dataStr
+                        })
+                    } else {
+                        functions.wuxiaozhilingFun(dataStr)
+                    }
+                } else if (dataStr.indexOf('token') !== -1) {
+                    var token_Num_Arr = dataStr.match(/\"token\":\s*\"(\d+)/);
+
+                    if (token_Num_Arr && token_Num_Arr.length == 2) {
+                        //长度为2即匹配到了id号
+                        var token_Num = token_Num_Arr[1];
+                        var findDeviceBeforeReceiveIndex = _.findIndex(tcpClientReceivePre, { device_id: token_Num });
+                        if (findDeviceBeforeReceiveIndex == -1) {
+                            //如果是-1不存在则丢弃
+                            functions.wuxiaozhilingFun(dataStr);
+                        } else {
+                            var findDeviceBeforeReceive = tcpClientReceivePre.splice(findDeviceBeforeReceiveIndex, 1);
+                            var currDeviceRevice = findDeviceBeforeReceive[0].receiveStr + dataStr;
+                            if (currDeviceRevice.indexOf('}') !== -1) {
+                                functions.sendDataToYun(currDeviceRevice);
+                            } else {
+                                tcpClientReceivePre.push({
+                                    device_id: findDeviceBeforeReceive[0].device_id,
+                                    receiveStr: currDeviceRevice
+                                });
+                            }
+                        }
+
+                    } else {
+                        functions.wuxiaozhilingFun(dataStr);
+                    }
+                } else {
+                    functions.wuxiaozhilingFun(dataStr);
+                }
+            });
+            window.tcpClient.on('error', (evt) => {
+                console.log('%O',evt);
+                if(evt.code == 'ECONNREFUSED'){
+                    layer.msg('与采集器已经建立连接，请勿重复连接');
+                    rizhiVue.$data.lists.unshift({
+                        time: getTime(),
+                        msg: '与采集器已经建立连接，请勿重复连接',
+                        error: 1
+                    });
+                }else{
+                    // console.log(data)
+                    tcpClient = null;
+                    rizhiVue.$data.lists.unshift({
+                        time: getTime(),
+                        msg: '连接数据采集器失败(code:'+evt.code+',message:'+evt.message+')',
+                        error: 1
+                    });
+                    layer.msg('连接数据采集器失败');
+                    $(".panel-main .ft .ft_r").addClass('error');
+                    $(".panel-main .ft .ft_r").text('采集器已断开');
+                }
+            })
+            window.tcpClient.on('close', (data) => {
+                console.log('close');
+                for (var i = 0; i < deviceAllVue.$data.lists.length; i++) {
+                    deviceAllVue.$data.lists[i].error = 1;
+                }
+                window.tcpClient = null;
+                layer.msg('已断开数据采集器连接');
+                rizhiVue.$data.lists.unshift({
+                    time: getTime(),
+                    msg: '已断开数据采集器连接',
+                    error: 1
+                });
+                $(".panel-main .ft .ft_r").addClass('error');
+                $(".panel-main .ft .ft_r").text('采集器已断开');
+                setTimeout(() => {
+                    autoLoginCaijiqi();
+                }, 5 * 1000);
+            })
+            window.tcpClient.on('timeout', (data) => {
+                console.log('timeout');
+                layer.msg('连接数据采集器超时');
+                window.tcpClient && window.tcpClient.destroy();
+                $(".panel-main .ft .ft_r").removeClass('error')
+                $(".panel-main .ft .ft_r").text('采集器已连接');
+                rizhiVue.$data.lists.unshift({
+                    time: getTime(),
+                    msg: '连接数据采集器超时',
+                    error: 1
+                });
+            })
+
+        }
+        //zigbee调制解调器，断网自动登录
+        var autoLoginCaijiqi = function () {
+            tcpClientConnect();
+        }
+        //zigbee调制解调器，断网自动登录结束
+
+        if (localStorage.getItem('userinfo')) {
+            loginIn();
+        }
+        var timmerZhudongAllDevice = '';
+        functions = {
+            refresh_deviceList: function(){
+                var userData = $.parseJSON(localStorage.getItem('userinfo'));
+                Y.request.post({
+                    url: DEVICELISTAPI, form: {
+                        data: JSON.stringify({
+                            LoginName: userData.username,
+                            LoginPass: userData.password
+                        })
+                    }
+                }, function (error, response, body) {
+                    console.log(body);
+                    if (error) {
+                        layer.msg('加载设备列表失败,请检查网络连接');
+                        rizhiVue.$data.lists.unshift({
+                            time: getTime(),
+                            msg: '加载设备列表失败,请检查网络连接',
+                            error: 1
+                        });
+                        return;
+                    }
+                    if (body == "") {
+                        layer.msg('没有获取到相关设备');
+                        rizhiVue.$data.lists.unshift({
+                            time: getTime(),
+                            msg: '没有获取到该站的相关设备',
+                            error: 1
+                        });
+
+                    } else {
+                        var deviceList = [];
+                        try {
+                            deviceList = $.parseJSON(body).data;
+                        } catch (e) {
+                            rizhiVue.$data.lists.unshift({
+                                time: getTime(),
+                                msg: '服务器错误，请联系系统管理员!',
+                                error: 1
+                            });
+                        }
+                        if (deviceList.length === 0) {
+                            layer.msg('没有获取到相关设备');
+                            rizhiVue.$data.lists.unshift({
+                                time: getTime(),
+                                msg: '没有获取到该站的相关设备',
+                                error: 1
+                            });
+                        } else {
+                            rizhiVue.$data.lists.unshift({
+                                time: getTime(),
+                                msg: '获取设备列表成功',
+                                error: 0
+                            });
+                            $("#deviceAll").show(0);
+                            deviceAllVue.$data.lists = [];
+                            for (let i = 0; i < deviceList.length; i++) {
+                                deviceAllVue.$data.lists.push({
+                                    device_id: deviceList[i].Key,
+                                    msg: '',
+                                    error: 4,
+                                    time: getTime(),
+                                    lastComHeartBeatTime: getTime()
+                                });
+                            }
+                        }
+                    }
+                });
+            },
+            dataBaseSave: function (callback) {
+                if (!Y.fs.existsSync(Y.os.homedir() + '/jiahengData/')) {
+                    Y.fs.mkdirSync(Y.os.homedir() + '/jiahengData/');
+                };
+                //如果文件不存在（即是新的一天，则存储数据后清空展示数据）；如果文件存在则不清空数据,则比较已经存储数据和面板数据，将面板里的数据和已经存储的数据合并,然后存储起来。              
+                var isNewDay = false;
+                if (!Y.fs.existsSync(Y.os.homedir() + '/jiahengData/' + getTimeForSaveData() + '_原始数据_last.txt')) {
+                    isNewDay = true;
+                }
+                try {
+                    let yuanshiPath = Y.os.homedir() + '/jiahengData/' + getTimeForSaveData() + '_原始数据_last.txt';
+                    if(isNewDay){
+                        //如果是新的一天
+                        Y.fs.writeFileSync(yuanshiPath, JSON.stringify([]), { flag: 'w+' });
+                    }
+                    let dataOrg = $.parseJSON(Y.fs.readFileSync(yuanshiPath));
+                    let dataOrgChange = false; 
+                    for(let i=0; i<yuanshiVue.$data.lists.length; i++){
+                        if(_.findIndex(dataOrg,yuanshiVue.$data.lists[i])===-1){
+                            dataOrg.push(yuanshiVue.$data.lists[i]);
+                            dataOrgChange = true;
+                        }
+                    }
+                    if(dataOrgChange){
+                        //如果数据有变动，重新写入文件;
+                        Y.fs.writeFileSync(yuanshiPath, JSON.stringify(dataOrg), { flag: 'w+' });
+                    }
+                    if (isNewDay) {
+                        yuanshiVue.$data.lists = [];
+                    }
+                } catch (e) {
+
+                }
+
+                try {
+                    let rizhiPath = Y.os.homedir() + '/jiahengData/' + getTimeForSaveData() + '_日志_last.txt';
+                    if(isNewDay){
+                        //如果是新的一天
+                        Y.fs.writeFileSync(rizhiPath, JSON.stringify([]), { flag: 'w+' });
+                    }
+                    let dataOrg = $.parseJSON(Y.fs.readFileSync(rizhiPath));
+                    let dataOrgChange = false; 
+                    for(let i=rizhiVue.$data.lists.length-1; i>-1; i--){
+                        if(_.findIndex(dataOrg,rizhiVue.$data.lists[i])===-1){
+                            dataOrg.push(rizhiVue.$data.lists[i]);
+                            dataOrgChange = true;
+                        }
+                    }
+                    if(dataOrgChange){
+                        Y.fs.writeFileSync(rizhiPath, JSON.stringify(dataOrg), { flag: 'w+' });
+                    }
+                    if (isNewDay) {
+                        rizhiVue.$data.lists = [];
+                    }
+                } catch (e) {
+
+                }
+
+                try {
+
+                    let jiankongPath = Y.os.homedir() + '/jiahengData/' + getTimeForSaveData() + '_采集监控_last.txt';
+                    if(isNewDay){
+                        //如果是新的一天
+                        Y.fs.writeFileSync(jiankongPath, JSON.stringify([]), { flag: 'w+' });
+                    }
+                    let dataOrg = $.parseJSON(Y.fs.readFileSync(jiankongPath));
+                    let dataOrgChange = false;
+                    for(let i=jiankongVue.$data.lists.length-1; i>-1; i--){
+                        if(_.findIndex(dataOrg,jiankongVue.$data.lists[i])===-1){
+                            dataOrg.push(jiankongVue.$data.lists[i]);
+                            dataOrgChange = true;
+                        }
+                    }
+                    if(dataOrgChange){
+                        Y.fs.writeFileSync(jiankongPath, JSON.stringify(dataOrg), { flag: 'w+' });
+                    }
+                    if (isNewDay) {
+                        jiankongVue.$data.lists = [];
+                    }
+
+                } catch (e) {
+
+                }
+
+                try {
+
+                    let guanzhuangPath = Y.os.homedir() + '/jiahengData/' + getTimeForSaveData() + '_灌装记录_last.txt';
+                    if(isNewDay){
+                        //如果是新的一天
+                        Y.fs.writeFileSync(guanzhuangPath, JSON.stringify([]), { flag: 'w+' });
+                    }
+                    let dataOrg = $.parseJSON(Y.fs.readFileSync(guanzhuangPath));
+                    let dataOrgChange = false;
+                    for(let i=guanzhuangVue.$data.lists.length-1; i>-1; i--){
+                        if(_.findIndex(dataOrg,guanzhuangVue.$data.lists[i])===-1){
+                            dataOrg.push(guanzhuangVue.$data.lists[i]);
+                            dataOrgChange = true;
+                        }
+                    }
+                    if(dataOrgChange){
+                        Y.fs.writeFileSync(guanzhuangPath, JSON.stringify(dataOrg), { flag: 'w+' });
+                    }
+                    if (isNewDay) {
+                        guanzhuangVue.$data.lists = [];
+                    }
+
+                } catch (e) {
+
+                }
+
+
+                try {
+
+                    let jiankongYunPath = Y.os.homedir() + '/jiahengData/' + getTimeForSaveData() + '_服务器下发指令_last.txt';
+                    if(isNewDay){
+                        //如果是新的一天
+                        Y.fs.writeFileSync(jiankongYunPath, JSON.stringify([]), { flag: 'w+' });
+                    }
+                    let dataOrg = $.parseJSON(Y.fs.readFileSync(jiankongYunPath));
+                    let dataOrgChange = false;
+                    for(let i=jiankongYunVue.$data.lists.length-1; i>-1; i--){
+                        if(_.findIndex(dataOrg,jiankongYunVue.$data.lists[i])===-1){
+                            dataOrg.push(jiankongYunVue.$data.lists[i]);
+                            dataOrgChange = true;
+                        }
+                    }
+                    if(dataOrgChange){
+                        Y.fs.writeFileSync(jiankongYunPath, JSON.stringify(dataOrg), { flag: 'w+' });
+                    }
+                    if (isNewDay) {
+                        jiankongYunVue.$data.lists = [];
+                    }
+
+                } catch (e) {
+
+                }
+
+                try {
+                    let wuxiaozhilingPath = Y.os.homedir() + '/jiahengData/' + getTimeForSaveData() + '_无效指令_last.txt';
+                    if(isNewDay){
+                        //如果是新的一天
+                        Y.fs.writeFileSync(wuxiaozhilingPath, JSON.stringify([]), { flag: 'w+' });
+                    }
+                    let dataOrg = $.parseJSON(Y.fs.readFileSync(wuxiaozhilingPath));
+                    let dataOrgChange = false;
+                    for(let i=wuxiaozhilingVue.$data.lists.length-1; i>-1; i--){
+                        if(_.findIndex(dataOrg,wuxiaozhilingVue.$data.lists[i])===-1){
+                            dataOrg.push(wuxiaozhilingVue.$data.lists[i]);
+                            dataOrgChange = true;
+                        }
+                    }
+                    if(dataOrgChange){
+                        Y.fs.writeFileSync(wuxiaozhilingPath, JSON.stringify(dataOrg), { flag: 'w+' });
+                    }
+                    if (isNewDay) {
+                        wuxiaozhilingVue.$data.lists = [];
+                    }
+
+                } catch (e) {
+
+                }
+                
+                try {
+
+                    let shoudongzhilingBoxPath = Y.os.homedir() + '/jiahengData/' + getTimeForSaveData() + '_手动指令_last.txt';
+                    if(isNewDay){
+                        //如果是新的一天
+                        Y.fs.writeFileSync(shoudongzhilingBoxPath, JSON.stringify([]), { flag: 'w+' });
+                    }
+                    let dataOrg = $.parseJSON(Y.fs.readFileSync(shoudongzhilingBoxPath));
+                    let dataOrgChange = false;
+                    for(let i=shoudongzhilingBoxVue.$data.lists.length-1; i>-1; i--){
+                        if(_.findIndex(dataOrg,shoudongzhilingBoxVue.$data.lists[i])===-1){
+                            dataOrg.push(shoudongzhilingBoxVue.$data.lists[i]);
+                            dataOrgChange = true;
+                        }
+                    }
+                    if(dataOrgChange){
+                        Y.fs.writeFileSync(shoudongzhilingBoxPath, JSON.stringify(dataOrg), { flag: 'w+' });
+                    }
+                    if (isNewDay) {
+                        shoudongzhilingBoxVue.$data.lists = [];
+                    }
+
+                } catch (e) {
+
+                }
+                if (typeof (callback) !== 'undefined') {
+                    callback(Y.os.homedir() + '/jiahengData/');
+                }
+            }
+            ,
+            ComheartbeatFun: function (device_id) {
+                //发送心跳邀请，看秤是否在线
+                //command 心跳邀请
+                //关闭心跳邀请
+                return;
+                var AllComheartbeat = [];
+                if (device_id === "AA") {
+                    for (var i = 0; i < deviceAllVue.$data.lists.length; i++) {
+                        AllComheartbeat.push(deviceAllVue.$data.lists[i].device_id);
+                    }
+                } else {
+                    AllComheartbeat.push(device_id);
+                }
+                for (let g = 0; g < AllComheartbeat.length; g++) {
+                    yanchiTimeCount++;
+                    setTimeout(() => {
+                        yanchiTimeCount--;
+                        console.log(g);
+                        try {
+                            console.log('{ "type":"Comheartbeat", "device_id":"' + AllComheartbeat[g] + '", "res":"1" }');
+                            window.tcpClient.write('{ "type":"Comheartbeat", "device_id":"' + AllComheartbeat[g] + '", "res":"1" }');
+                        } catch (e) {
+                        }
+                    }, TIMESLEEP * yanchiTimeCount);
+                }
+            },
+            wuxiaozhilingFun: function (dataStr) {
+                if (dataStr.indexOf('Smart') === -1) {
+                    //如果不是Smart写入错误指令┏ (゜ω゜)=☞
+                    if(dataStr.indexOf('heartbeat')!==-1){
+                        if(isRecordHeartbeat){
+                            wuxiaozhilingVue.$data.lists.unshift({
+                                time: getTime(),
+                                msg: dataStr,
+                                error: 1
+                            })
+                        }
+                    }else{
+                        wuxiaozhilingVue.$data.lists.unshift({
+                            time: getTime(),
+                            msg: dataStr,
+                            error: 1
+                        })
+                    }
+                }
+            },
+            sendDataToYun: function (dataStrInput) {
+                // //收到SmartCode立即返回开阀指令
+                // if(dataStrInput.indexOf('SmartCode')!==-1){
+                //     var device_id_Num =  dataStrInput.match(/\"device_id\":\s*\"(\d+)/);
+                //     if(device_id_Num.length===2){
+                //         window.tcpClient.write('{ "type":"SmartCode", "device_id":"'+ device_id_Num[2] +'", "CustomerNum":"000000", "Code":"8204600524", "FillMODE":"01", "Weight":"100000", "res":"01" }');
+                //         return;
+                //     }
+                // }
+                //过滤{"type":"heartbeat"{"device":"02"}}的情况
+
+                //收到SmartCode拼装JSON 必须字段type deviced_id Pizhong Code
+                if (dataStrInput.indexOf('"SmartCode"') !== -1) {
+                    //加引号，去掉可能是SmartCodeAsk的情况
+                    var SmartCodeJSON = {
+                        type: "SmartCode",
+                        device_id: "",
+                        Code: "",
+                        Pizhong: "",
+                        // CustomerNum:"",
+                        // UseNum:"",
+                        // Enable:"01",
+                        // FillMODE:"00",
+                        //Time:getTimeForDevice().substr(2),
+                        token: ""
+                    };
+                    SmartCodeJSON.type = "SmartCode";
+                    dataStrInput = dataStrInput.replace(/\s+/g,'');
+                    //device_id
+                    var device_id_NumArr = dataStrInput.match(/\"device_id\":\s*\"(\d+)/);
+                    if (device_id_NumArr && device_id_NumArr.length === 2) {
+                        SmartCodeJSON.device_id = device_id_NumArr[1];
+                        SmartCodeJSON.token = device_id_NumArr[1];
+                    }
+
+                    //Code
+                    if (dataStrInput.indexOf('http') !== -1) {
+                        try {
+                            //重要误删，非本系统二维码获取barcode
+                            var CodeMatch = dataStrInput.match(/"Code":"[^"]*/g);
+                            var CodeArr = CodeMatch[0].split('.').splice(-1)[0].match(/([A-z0-9]*)/g);
+                            for(var i = 0;i<CodeArr.length; i++){
+                                if(CodeArr[i].length > SmartCodeJSON.Code.length){
+                                    SmartCodeJSON.Code = CodeArr[i];
+                                }
+                            }
+                        } catch (e) { }
+                    } else {
+                        try {
+                            SmartCodeJSON.Code = dataStrInput.match(/\"Code\":\s*\"(\w+)/)[1];
+                        } catch (e) { }
+                    }
+
+                    //pizhong
+                    var pizhong_NumArr = dataStrInput.match(/\"Pizhong\":\s*\"(\d+)/);
+                    if (pizhong_NumArr && pizhong_NumArr.length === 2) {
+                        SmartCodeJSON.Pizhong = pizhong_NumArr[1];
+                    }
+
+                    // //CustomerNum
+                    // var CustomerNum_NumArr =  dataStrInput.match(/\"CustomerNum\":\s*\"(\d+)/);
+                    // if(CustomerNum_NumArr.length===2){
+                    //     SmartCodeJSON.CustomerNum = CustomerNum_NumArr[1];
+                    // }
+
+                    // //UseNum
+                    // var UseNum_NumArr =  dataStrInput.match(/\"UseNum\":\s*\"(\d+)/);
+                    // if(UseNum_NumArr.length===2){
+                    //     SmartCodeJSON.UseNum_NumArr = UseNum_NumArr[1];
+                    // }
+                    dataStrInput = JSON.stringify(SmartCodeJSON);
+                }
+                var dataStrArr = dataStrInput.split('{');
+                var dataStr = '{';
+                for (let i = 0; i < dataStrArr.length; i++) {
+                    if (dataStrArr[i].indexOf('}') !== -1) {
+                        dataStr += dataStrArr[i];
+                    }
+                }
+                var hasErr = false;
+                try {
+                    $.parseJSON(dataStr);
+                } catch (e) {
+                    //有错误
+                    hasErr = true;
+                    functions.wuxiaozhilingFun(dataStr);
+                }
+
+                if (!hasErr) {
+                    //如果没有错误添加灌装记录并上传数据到云端
+
+                    var dataJSON = $.parseJSON(dataStr);
+                    // if(dataJSON.device_id && dataJSON.token && dataJSON.device_id == dataJSON.token){
+                    if (dataJSON.device_id) {
+                        for (let i = 0; i < deviceAllVue.$data.lists.length; i++) {
+                            if (dataJSON.device_id === deviceAllVue.$data.lists[i].device_id) {
+                                if (deviceAllVue.$data.lists[i].error === 0 || deviceAllVue.$data.lists[i].error === 1 || deviceAllVue.$data.lists[i].error === 4) {
+                                    //如果上次是刚连接采集器或者是错误，或者是第一次连接采集器状态未知
+                                    // console.log(deviceAllVue.$data.lists[i].error);
+                                    yanchiTimeCount++;
+                                    setTimeout(function () {
+                                        console.log('{ "type":"settime", "device_id":"' + deviceAllVue.$data.lists[i].device_id + '", "time":"' + getTimeForDevice().substr(2) + '", "token":"123456" }')
+                                        yanchiTimeCount--;
+                                        window.tcpClient.write('{ "type":"settime", "device_id":"' + deviceAllVue.$data.lists[i].device_id + '", "time":"' + getTimeForDevice().substr(2) + '", "token":"123456" }');
+                                    }, TIMESLEEP * yanchiTimeCount);
+                                }
+                                deviceAllVue.$data.lists[i].time = getTime();
+                                deviceAllVue.$data.lists[i].error = 2;
+                            } else {
+                                var timeJiange = new Date().getTime() + window.serverTimeToNow - new Date(deviceAllVue.$data.lists[i].time).getTime();
+                                if (38 * 1000 < timeJiange && timeJiange < 90 * 1000) {
+                                    deviceAllVue.$data.lists[i].error = 3;
+                                    if (new Date().getTime() + window.serverTimeToNow - new Date(deviceAllVue.$data.lists[i].lastComHeartBeatTime).getTime() > 40 * 1000) {
+                                        functions.ComheartbeatFun(deviceAllVue.$data.lists[i].device_id);
+                                        deviceAllVue.$data.lists[i].lastComHeartBeatTime = new Date().getTime() + window.serverTimeToNow;
+                                    }
+                                }
+                                if (timeJiange >= 90 * 1000) {
+                                    deviceAllVue.$data.lists[i].error = 1;
+                                }
+                                if (isFirstYaoqingHeartBeat) {
+                                    deviceAllVue.$data.lists[i].error = 4;//第一次连接采集器，如果有设备正在进行普通充装，没有返回心跳邀请，则状态置为4第一次心跳邀请状态未知
+                                }
+                            }
+                        }
+
+                        if (dataStr.indexOf('heartbeat') !== -1) {
+                            isFirstYaoqingHeartBeat = false;
+                            clearTimeout(timmerZhudongAllDevice);
+                            timmerZhudongAllDevice = setTimeout(() => {
+                                //30秒内接收不到任何一台设备的心跳，主动发送心跳邀请
+                                try {
+                                    console.log('没有收到任何一台心跳');
+                                    functions.ComheartbeatFun("AA");
+                                    setTimeout(() => {//就一台秤，开机后关机的情况
+                                        functions.sendDataToYun('{"device_id":"20210724","type":"heartbeat_zhudongxintiaoceshi"}');
+                                    }, 5000);
+                                } catch (e) {
+                                }
+                            }, 90 * 1000);
+                        }
+
+
+                        // if(dataJSON.type==='heartbeat'){
+                        //     try{
+                        //         window.tcpClient.write('{ "type":"heartbeat", "device_id":"' + dataJSON.device_id + '", "res":"1" }');
+                        //     }catch(e){
+
+                        //     }
+                        // }
+                        try {
+                            if (dataStr.indexOf('FillingDate') !== -1) {
+                                //如果是充装记录，保证数据完整上报
+                                var isSaveRecord = true;
+                                console.log(dataStr);
+                                for (var i = 0; i < fillingRecordKeys.length; i++) {
+                                    if (typeof (dataJSON[fillingRecordKeys[i]]) === 'undefined') {
+                                        console.log('fillingRecordKeys[i]', fillingRecordKeys[i]);
+                                        isSaveRecord = false;
+                                    }
+                                }
+                                if (isSaveRecord) {
+                                    console.log('issend2Server');
+                                    guanzhuangVue.$data.lists.unshift({
+                                        //添加灌装记录
+                                        timeCaiji: getTime(),
+                                        type: dataJSON.type ? dataJSON.type : '--',
+                                        TimeStart: dataJSON.TimeStart ? dataJSON.TimeStart : '--',
+                                        Time: dataJSON.Time ? dataJSON.Time : '--',
+                                        device_id: dataJSON.device_id ? dataJSON.device_id : '--',
+                                        CustomerNum: dataJSON.CustomerNum ? dataJSON.CustomerNum : '--',
+                                        UseNum: dataJSON.UseNum ? dataJSON.UseNum : '--',
+                                        FillMODE: dataJSON.FillMODE ? (dataJSON.FillMODE == '00' ? '净重灌装' : (dataJSON.FillMODE == '01' ? '总重灌装' : '智能灌装')) : '--',
+                                        FillErrMODE: dataJSON.FillErrMODE ? dataJSON.FillErrMODE : '--',
+                                        actualbottleweight: dataJSON.actualbottleweight ? dataJSON.actualbottleweight / 1000 : '--',//充前重量
+                                        Code: dataJSON.Code ? dataJSON.Code : '--',
+                                        filling_type: dataJSON.Code ? (dataJSON.Code == '' ? '普通充装' : '扫码充装') : '普通充装',
+                                        actualJingZweight: dataJSON.actualJingZweight ? dataJSON.actualJingZweight / 1000 : '--',//显示净重
+                                        actualnetweight: dataJSON.actualnetweight ? dataJSON.actualnetweight / 1000 : '--',//实际净重
+                                        actualSetweight: dataJSON.actualSetweight ? dataJSON.actualSetweight / 1000 : '--',//设置重量
+                                        actualtotalweight: dataJSON.actualtotalweight ? dataJSON.actualtotalweight / 1000 : '--'//充后重量
+
+                                    });
+                                    if (dataJSON.device_id && dataJSON.token && dataJSON.device_id == dataJSON.token) {
+                                        ws.send(JSON.stringify(dataJSON));
+                                    }
+                                }
+                            } else {
+                                ws.send(JSON.stringify(dataJSON));
+                            }
+                            if (dataStr.indexOf('heartbeat') !== -1) {
+                                if(isRecordHeartbeat){
+                                    jiankongVue.$data.lists.unshift({
+                                        time: getTime(),
+                                        msg: dataStr,
+                                        error: 2
+                                    });
+                                }
+                            } else if (dataStr.indexOf('zhudongxintiaoceshi') !== -1) {
+
+                            } else {
+                                jiankongVue.$data.lists.unshift({
+                                    time: getTime(),
+                                    msg: dataStr,
+                                    error: 0
+                                });
+                            }
+
+                        } catch (e) {
+                            rizhiVue.$data.lists.unshift({
+                                time: getTime(),
+                                msg: e.message,
+                                error: 1
+                            });
+                        }
+                    } else {
+                        functions.wuxiaozhilingFun(dataStr);
+                    }
+
+                }
+            }
+        };
+
+        //日志存储定时任务;
+        var taskDatabaseSaveTimmer = function(){
+            functions.dataBaseSave();
+            setTimeout(function(){taskDatabaseSaveTimmer()},2 * 60 * 1000);
+        };
+        taskDatabaseSaveTimmer();
+        //日志存储定时任务结束；
+
+        let tcpClientReceivePre = []; //接收信号的前半部分;
+        //手动下发指令
+        $("#shoudongzhilingSubmit").click(function () {
+            if ($.trim($("#shoudongzhiling").val()) == '') {
+                layer.msg('请输入指令!');
+                return;
+            }
+            //下发指令
+            if (window.tcpClient) {
+                try {
+                    tcpClient.write($("#shoudongzhiling").val());
+                    shoudongzhilingBoxVue.$data.lists.unshift({
+                        time: getTime(),
+                        msg: $("#shoudongzhiling").val(),
+                        error: 0
+                    })
+                } catch (e) {
+                    shoudongzhilingBoxVue.$data.lists.unshift({
+                        time: getTime(),
+                        msg: $("#shoudongzhiling").val(),
+                        error: 1
+                    })
+                }
+            };
+        });
+        // //websocket
+        // ws = new WebSocket('ws://127.0.0.1:8088');
+        // ws.onopen = function(){
+        //     //ws.sendData('发送数据')
+        // }
+        // ws.onmessage = function(evt){
+        //     console.log('evt',evt.data);
+        //     //$("#messageServer").html($("#messageServer").html() + evt.data);
+        //     //serialPort.write(evt.data);
+        // }
+        // ws.onclose = function(){
+        //     console.log('连接已关闭...');
+        // }
+    </script>
+</body>
+
+</html>

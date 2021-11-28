@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>佳衡科技</title>
+    <META HTTP-EQUIV="Pragma" CONTENT="no-cache">
+    <META HTTP-EQUIV="Cache-Control" CONTENT="no-cache">
+    <META HTTP-EQUIV="Expires" CONTENT="0">
+    <link rel="stylesheet" href="css/layer.css">
+    <link rel="stylesheet" href="styles/login.css">
+    <script>
+        window.nodeRequire = require;
+        delete window.require;
+        delete window.exports;
+        delete window.module;
+    </script>
+    <script>
+        let Y = {
+            electron: nodeRequire('electron'),
+            fs: nodeRequire('fs'),
+            path: nodeRequire('path'),
+            os: nodeRequire('os'),
+            request: nodeRequire('request'),
+            net: nodeRequire('net')
+        }
+    </script>
+    <style>
+        :root {
+            --bs-gray-light: #f2f2f2;
+            --bs-blue: #3E71DC;
+            --bs-indigo: #6610f2;
+            --bs-purple: #6f42c1;
+            --bs-pink: #d63384;
+            --bs-red: #dc3545;
+            --bs-orange: #fd7e14;
+            --bs-yellow: #ffc107;
+            --bs-green: #198754;
+            --bs-teal: #20c997;
+            --bs-cyan: #0dcaf0;
+            --bs-white: #fff;
+            --bs-gray: #6c757d;
+            --bs-gray-dark: #343a40;
+            --bs-primary: #0d6efd;
+            --bs-secondary: #6c757d;
+            --bs-success: #198754;
+            --bs-info: #0dcaf0;
+            --bs-warning: #ffc107;
+            --bs-danger: #cc0000;
+            --bs-light: #f8f9fa;
+            --bs-dark: #212529;
+        }
+
+        * {
+            padding: 0;
+            margin: 0;
+        }
+
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--bs-dark);
+        }
+
+        body {
+            background: #fff !important;
+        }
+
+        /* 新样式重构开始 */
+        .panel-main {
+            box-sizing: border-box;
+            padding: 0;
+        }
+
+        .panel-main .hd {
+            padding: 5px;
+            line-height: 30px;
+            color: var(--bs-dark);
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .panel-main .hd_r{
+            display: flex;
+        }
+        .panel-main .hd_r .item{
+            padding: 0 10px;
+            height: 29px;
+            color: #fff;
+            font-size: 13px;
+            background: var(--bs-blue);
+            cursor: pointer;
+            user-select: none;
+            margin-left: 10px;
+        }
+        
+        .panel-main .hd_r .icon {
+            width: 15px;
+            height: 15px;
+            background: url(images/config.png) no-repeat;
+            display: inline-block;
+            vertical-align: middle;
+            margin:-4px 2px 0 0;
+        }
+        .panel-main .hd_r .item-switch .icon{
+            background-image: url(images/login.png);
+            background-size: contain;
+        }
+        .panel-main .bd {
+            color: var(--bs-gray);
+            min-height: 96px;
+            padding-top: 10px;
+            box-sizing: border-box;
+        }
+
+        .panel-main .bd .notice {
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            height: 65%;
+            padding-top: 20px;
+        }
+
+        .panel-main .bd .deviceAll {
+            position: relative;
+            overflow-y: auto;
+            display: flex;
+            justify-content: flex-start;
+            align-items: flex-start;
+            flex-flow: row wrap;
+        }
+
+        .panel-main .bd .deviceAll .item {
+            margin: 0 8px 10px 0;
+            background: var(--bs-orange);
+            color: #fff;
+            height: 31px;
+            line-height: 31px;
+            width: 68px;
+            text-align: center;
+            border-radius: 4px;
+            box-shadow: 0 0 2px rgba(0, 0, 0, .2);
+        }
+
+        .panel-main .bd .deviceAll .item.error {
+            background: var(--bs-danger);
+        }
+
+        .panel-main .bd .deviceAll .item.success {
+            background: var(--bs-green);
+        }
+
+        .panel-main .bd .deviceAll .item.unknownState {
+            background: var(--bs-orange);
+        }
+
+        .panel-main .ft {
+            color: var(--bs-gray);
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+        }
+
+        .panel-main .ft_l {
+            display: flex;
+            justify-content: flex-start;
+        }
+
+        .panel-main .ft_l .item {
+            margin: 0 5px;
+        }
+
+        .panel-main .ft .status_success {
+            width: 15px;
+            height: 15px;
+            display: inline-block;
+            vertical-align: middle;
+            background: var(--bs-green);
+            margin: -4px 5px 0;
+            border-radius: 2px;
+        }
+
+        .panel-main .ft .status_warning {
+            width: 15px;
+            height: 15px;
+            display: inline-block;
+            vertical-align: middle;
+            background: var(--bs-orange);
+            margin: -4px 5px 0;
+            border-radius: 2px;
+        }
+
+        .panel-main .ft .status_error {
+            width: 15px;
+            height: 15px;
+            display: inline-block;
+            vertical-align: middle;
+            background: var(--bs-danger);
+            border-radius: 2px;
+            margin: -4px 5px 0;
+        }
+
+        .panel-main .ft_r {
+            color: var(--bs-green);
+        }
+
+        .panel-main .ft_r.error {
+            color: var(--bs-danger);
+        }
+
+        .login-wp {
+            background: #fff;
+            height: 100%;
+            width: 100%;
+            position: absolute;
+            overflow: hidden;
+            top: 0;
+            left: 0;
+            margin: 0;
+            border-radius: 0;
+            color: var(--bs-dark);
+            z-index: 999;
+        }
+
+        .login-wp .login {
+            width: 420px;
+            height: 240px;
+            background: var(--bs-gray-light);
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            margin: -120px 0 0 -210px;
+            color: var(--bs-dark);
+            box-sizing: border-box;
+        }
+
+        .login-wp .login .hd {
+            font-size: 14px;
+            padding: 27px 20px 10px;
+            font-weight: normal;
+        }
+
+        .login-wp .login .bd .item {
+            display: flex;
+            justify-content: flex-start;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+
+        .login-wp .login .bd label {
+            width: 88px;
+            text-align: right;
+            box-sizing: border-box;
+            padding-right: 10px;
+            font-size: 14px;
+        }
+
+        .login-wp .login .bd .item .input_text {
+            border: 1px solid #ccc;
+            background: #fff;
+            width: 286px;
+            color: var(--bs-gray-dark);
+            border-radius: 4px;
+        }
+
+        .login-wp .login .bd .item .input_text::-webkit-input-placeholder {
+            color: #ccc;
+        }
+
+        .login-wp .ft {
+            display: flex;
+            justify-content: center;
+            padding: 0;
+        }
+
+        .login-wp .ft .btn {
+            color: var(--bs-dark);
+            width: 106px;
+            height: 35px;
+            border: 1px solid #ccc;
+            background: #fff;
+            border-radius: 4px;
+            margin: 0 18px;
+            cursor: pointer;
+        }
+
+        .login-wp .ft .btn-login {
+            color: var(--bs-dark);
+            font-size: 14px;
+            box-shadow: none;
+        }
+
+        /* 新样式重构结束 */
+
+        /*日志面板*/
+        .connectedLog {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 376px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, .5);
+            background: #fff;
+            display: flex;
+            flex-flow: column;
+            justify-content: flex-start;
+        }
+
+        .connectedLog .switch_tab {
+            height: 40px;
+            background: #f2f2f2;
+            border-bottom: 1px solid #ccc;
+            line-height: 40px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .connectedLog .switch_tab span {
+            float: left;
+            padding: 0 5px;
+            height: 40px;
+        }
+
+        .connectedLog .switch_tab .curr {
+            font-weight: bold;
+        }
+
+        .connectedLog .switch_content {
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .connectedLog .switch_content_inner {
+            font-size: 12px;
+            position: relative;
+            height: 100%;
+            overflow-y: auto;
+        }
+
+        .connectedLog .switch_content .item {
+            color: #007b3d;
+            padding: 6px 20px;
+            word-break: break-all;
+        }
+
+        .connectedLog .switch_content .error {
+            color: rgb(107, 9, 9);
+        }
+
+        .connectedLog .switch_content .heartbeat {
+            color: #666;
+        }
+
+        .connectedLog .resize {
+            background: #000;
+            height: 3px;
+            cursor: s-resize;
+            position: absolute;
+            width: 100%;
+            opacity: .8;
+        }
+
+        .connectedLog .resize:hover {
+            opacity: .75;
+        }
+
+        /*灌装记录*/
+        #guanzhuang {
+            font-size: 11px;
+        }
+
+        #guanzhuang table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        #guanzhuang thead {
+            text-align: center;
+            font-weight: bold;
+        }
+
+        #guanzhuang tbody td {
+            text-align: center;
+            line-height: 1.5;
+        }
+
+        #guanzhuang tbody tr:hover td {
+            background: #ccc;
+        }
+        #appStart {
+            position: fixed;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            left: 0;
+            background: #fff;
+            z-index: 999998;
+        }
+        #connect{
+            height: calc(100vh - 40px);
+        }
+    </style>
+</head>
+
+<body>
+    <div id="appStart"></div>
+    <div id="app">
+        <div class="panel-main">
+            <div class="hd">
+                <div class="hd_l">设备连接状态</div>
+                <div class="hd_r">
+                    <div class="item item-refresh_device" @click="deviceRefresh" v-if="isConnectToServer">
+                        刷新设备列表
+                    </div>
+                    <div class="item item-connect" @click="showWangguanConfig=true">
+                        <span class="icon"></span>网关设置
+                    </div>
+                    <div class="item item-connect" @click="showUserInfoConfig=true">
+                        <span class="icon"></span>服务器设置
+                    </div>
+                </div>
+            </div>
+            <webview src="connect.html" enableremotemodule="true" nodeintegration allowpopups disablewebsecurity plugins id="connect"></webview>
+        </div>
+        <div class="login-wp" v-if="showUserInfoConfig">
+            <div class="login">
+                <div class="hd">
+                    请输入设置的账号
+                </div>
+                <div class="bd">
+                    <div class="item">
+                        <label for="username">账号:</label><input type="text" class="input_text" v-model="username" id="username"
+                            placeholder="请输入账号">
+                    </div>
+                    <div class="item">
+                        <label for="username">密码:</label><input type="password" class="input_text" v-model="password" id="password"
+                            placeholder="请输入密码">
+                    </div>
+                </div>
+                <div class="ft">
+                    <button class="btn btn-login" @click="saveUserData">确定</button>
+                    <button class="btn btn-cancel" @click="showUserInfoConfig=false">取消</button>
+                </div>
+            </div>
+        </div>
+        <div class="login-wp" v-if="showWangguanConfig">
+            <div class="login">
+                <div class="hd">
+                    请输入设置的连接地址
+                </div>
+                <div class="bd">
+                    <div class="item">
+                        <label for="ipAddress">IP地址:</label><input type="text" class="input_text" v-model="wangguanIp" value=""
+                            placeholder="请输入数据采集器ip" id="ipAddress">
+                    </div>
+                    <div class="item">
+                        <label for="ipPort">端口号:</label><input type="text" class="input_text" v-model="wangguanPort" value=""
+                            placeholder="请输入数据采集器端口号" id="ipPort">
+                    </div>
+                </div>
+                <div class="ft">
+                    <button class="btn btn-login" @click="saveCaijiinfo">保存</button>
+                    <button class="btn btn-cancel" @click="showWangguanConfig=false">取消</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <script src="js/jquery.js"></script>
+    <script src="js/layer/layer.js"></script>
+    <script src="js/vue.min.js"></script>
+    <script src="js/lodash.min.js"></script>
+    <script src="js/md5.js"></script>
+    <script type="text/javascript">       
+        //如果软件已经启动，则直接显示已经启动的软件
+        Y.electron.remote.app.on('second-instance',(event,argv,workingDirectory)=>{
+            let currentWindow = Y.electron.remote.getCurrentWindow();
+            if(!currentWindow.isVisible()){
+                currentWindow.show();
+                currentWindow.focus();
+            }
+            if(currentWindow.isMinimized()){
+                currentWindow.restore();
+                currentWindow.focus();
+            }
+        })
+        const gotTheLock = Y.electron.remote.app.requestSingleInstanceLock();
+        if (!gotTheLock) {
+            Y.electron.remote.app && Y.electron.remote.app.exit();
+            Y.electron.remote.app.quit && Y.electron.remote.app.quit();
+            // if(Y.electron.remote.dialog.showMessageBoxSync({type:'warning',buttons:['确定'],title:'提示',message:'软件已经在运行，请从屏幕右下角托盘启动!'})==0){
+            //     // Y.electron.remote.app && Y.electron.remote.app.exit();
+            //     // Y.electron.remote.app.quit && Y.electron.remote.app.quit();
+            // };
+        }
+        //如果软件已经启动，则直接显示已经启动的软件
+        $("#appStart").hide(0);
+        vueAPP = new Vue({
+            el:"#app",
+            data:{
+                wsServerIp:'ws://192.168.1.108:4652',//websocket服务器地址
+                server:"http://www.zbjiaheng.cn",//api接口
+                isConnectToServer:true,//是否已经连接到服务器;
+                wangguanIp:'',
+                wangguanPort:'',
+                username:'',
+                password:'',
+                showUserInfoConfig:false,
+                showWangguanConfig:false
+            },
+            mounted:function(){
+                let that = this;
+                //初始化配置信息
+                window.localStorage.setItem('wsServerIp',that.$data.wsServerIp);
+                window.localStorage.setItem('server',that.$data.server);
+                //读取网关(采集器)配置信息
+                if(window.localStorage.getItem('caijiqiInfo')){
+                    try{
+                        that.$data.wangguanIp = $.parseJSON(window.localStorage.getItem('caijiqiInfo')).ip;
+                        that.$data.wangguanPort = $.parseJSON(window.localStorage.getItem('caijiqiInfo')).port;
+                    }catch(e){}
+                }else{
+                    that.$data.wangguanIp = '192.168.1.100';
+                    that.$data.wangguanPort = '4001';
+                    window.localStorage.setItem('caijiqiInfo',JSON.stringify({ip:'192.168.1.100',port:'4001'}));
+                }
+                //读取用户信息
+                if(window.localStorage.getItem('userinfo')){
+                    try{
+                        that.$data.username = $.parseJSON(window.localStorage.getItem('userinfo')).username;
+                        that.$data.password = $.parseJSON(window.localStorage.getItem('userinfo')).password;
+                    }catch(e){}
+                }
+                //配置信息结束
+
+                let webview_connect = document.getElementById('connect');
+                webview_connect.addEventListener('dom-ready',function(){
+                    webview_connect.openDevTools();
+                });
+                webview_connect.addEventListener('ipc-message', function(event) {
+                    if(event.channel=="isConnectToServer"){
+                        that.isConnectToServer = event.args[0];
+                    }
+                    //webview_connect.send('ping','1111111');
+                    if(event.channel == "doscript"){
+                        eval(event.args[0]);
+                    }
+                });
+                var webviewConnectTimmer = "";
+                var webviewConnect = function(){
+                    clearTimeout('webviewConnectTimmer');
+                    webviewConnectTimmer = setTimeout(() => {
+                        if(that.isConnectToServer===false){
+                            webview_connect.reload();
+                        }
+                        webviewConnect();
+                    }, 10*1000);
+                }
+                webviewConnect();
+            },
+            methods:{
+                saveUserData:function(){
+                    //保存用户信息，并重新连接
+                    window.localStorage.setItem('userinfo','{"username":"' +this.username+ '","password":"' +this.password+ '"}');
+                    document.getElementById('connect').reload();
+                    this.showUserInfoConfig = false;
+                },
+                saveCaijiinfo:function(){
+                    //保存网关信息，并重新连接
+                    window.localStorage.setItem('caijiqiInfo','{"ip":"' +this.wangguanIp+ '","port":"' +this.wangguanPort+ '"}');
+                    document.getElementById('connect').reload();
+                    this.showWangguanConfig = false;
+                },
+                deviceRefresh:function(){
+                    document.getElementById('connect').send('deviceRefresh',true);
+                }
+            }
+        }); 
+
+    </script>
+</body>
+
+</html>

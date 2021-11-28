@@ -1,0 +1,80 @@
+*{
+    padding: 0;
+    margin: 0;
+}
+html,body{
+   position: relative;
+   height: 100%;
+}
+body{
+    background: url(../images/bg_login.jpg) no-repeat center center;
+    background-size: cover;
+}
+.login-wp{
+    width: 320px;
+    height: 360px;
+    position: center 220px center auto;
+    background: linear-gradient(to bottom,#42ffff62,#2525a563);
+    border-radius: 15px;
+    box-sizing: border-box;
+    padding: 20px;
+    color: #fff;
+    .hd{
+        font-size: 20px;
+        font-weight: bold;
+        padding-bottom: 20px;
+        img{
+            vertical-align: middle;
+            margin-right: 10px;
+        }
+    }
+    .bd{
+        padding-top: 10px;
+        .item{
+            margin-bottom: 20px;
+            .tip{
+                color: #afb7e1;
+                font-size: 18px;
+            }
+            .input_text{
+                border: none;
+                border-bottom: 1px solid #fff;
+                background: none;
+                width: 100%;
+                color: #fff;
+                padding: 0 20px;
+                box-sizing: border-box;
+                height: 40px;
+                font-size: 16px;
+                &::placeholder{
+                    color: rgba(187, 196, 243, 0.781);
+                }
+                &:focus{
+                    outline: none;
+                }
+                &:-internal-autofill-selected {
+                    background: none;
+                }
+            }
+        }
+    }
+    .ft{
+        text-align: center;
+        padding-top: 10px;
+        .btn-login{
+            color: #fff;
+            font-size: 18px;
+            margin: 0 auto;
+            width: 180px;
+            cursor: pointer;
+            height: 46px;
+            box-shadow: 0 0 6px rgba(0, 0, 0, .1);
+            background: #3758c5;
+            border:none;
+            border-radius: 10px;
+            &:focus{
+                outline: none;
+            }
+        }
+    }
+}

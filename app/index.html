@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>m3u8下载器</title>
+    <META HTTP-EQUIV="Pragma" CONTENT="no-cache">
+    <META HTTP-EQUIV="Cache-Control" CONTENT="no-cache">
+    <META HTTP-EQUIV="Expires" CONTENT="0">
+    <link rel="stylesheet" href="css/layer.css">
+    <script>
+        window.nodeRequire = require;
+        delete window.require;
+        delete window.exports;
+        delete window.module;
+    </script>
+    <script>
+        let Y = {
+            electron: nodeRequire('electron'),
+            fs: nodeRequire('fs'),
+            path: nodeRequire('path'),
+            os: nodeRequire('os'),
+            net: nodeRequire('net')
+        }
+    </script>
+    <style>
+        *{
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            overflow: hidden;
+            padding: 0;
+            margin: 0;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- <webview src="https://www.360kan.com/dianshi/list" preload="./js/preload.js"
+        style="width: 100%;height:100%;position: relative;" enableremotemodule="true" nodeintegration allowpopups
+        disablewebsecurity plugins id="360kan"></webview> -->
+    <webview src="https://www.360kan.com/dianshi/list?rank=rankhot&cat=%E5%89%A7%E6%83%85&year=&area=&act=" preload="./js/preload.js"
+        style="width: 100%;height:100%;position: relative;" allowpopups plugins id="360kan"></webview>
+    <script src="js/jquery.js"></script>
+    <script src="js/layer/layer.js"></script>
+    <script src="js/lodash.min.js"></script>
+    <script src="js/md5.js"></script>
+    <script type="text/javascript">
+        //如果软件已经启动，则直接显示已经启动的软件
+        Y.electron.remote.app.on('second-instance',(event,argv,workingDirectory)=>{
+            let currentWindow = Y.electron.remote.getCurrentWindow();
+            if(!currentWindow.isVisible()){
+                currentWindow.show();
+                currentWindow.focus();
+            }
+            if(currentWindow.isMinimized()){
+                currentWindow.restore();
+                currentWindow.focus();
+            }
+        })
+        const gotTheLock = Y.electron.remote.app.requestSingleInstanceLock();
+        if (!gotTheLock) {
+            Y.electron.remote.app && Y.electron.remote.app.exit();
+            Y.electron.remote.app.quit && Y.electron.remote.app.quit();
+            // if(Y.electron.remote.dialog.showMessageBoxSync({type:'warning',buttons:['确定'],title:'提示',message:'软件已经在运行，请从屏幕右下角托盘启动!'})==0){
+            //     // Y.electron.remote.app && Y.electron.remote.app.exit();
+            //     // Y.electron.remote.app.quit && Y.electron.remote.app.quit();
+            // };
+        }
+        //如果软件已经启动，则直接显示已经启动的软件
+        //开启调试
+        window.time = '';
+        let webview_connect = document.getElementById('360kan');
+            webview_connect.addEventListener('dom-ready', function () {
+                webview_connect.openDevTools();
+            });
+
+        webview_connect.addEventListener('ipc-message',(event)=>{
+            //console.log(JSON.stringify({time:window.time,data:event.args[0]}));
+            console.log(111);
+            Y.electron.ipcRenderer.send('urlRst',JSON.stringify({time:window.time,data:event.args[0]}));
+        })
+        Y.electron.ipcRenderer.send('downloadInfo',JSON.stringify({m3u8Url: 'https://v4.cdtlas.com/20211113/20urU8bN/index.m3u8',destPath:'D:\\m3u81'}));
+        Y.electron.ipcRenderer.on('process',(event,args)=>{
+            console.log(JSON.parse(args));
+        })
+    </script>
+</body>
+
+</html>
