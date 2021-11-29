@@ -106,8 +106,6 @@ function createWindow(URL,config) {
     newWin.on('closed', () => {
         tray.destroy();
         newWin.destroy();
-        tray = null;
-        newWin = null;
     })
     newWin.on('close', function (event) {//阻止默认关闭事件，最小化到托盘
         newWin.hide();
