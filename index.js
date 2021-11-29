@@ -173,6 +173,21 @@ ipcMain.on('convertInfo', (evt, args) => {
     child.send(JSON.parse(args));
 });
 
+ipcMain.on('play', (evt, args) => {
+    //启动http服务后打开窗口
+    const http = require('http');
 
+    // 创建 HTTP 服务器
+    let url = require('url');
+    const URLParse = require('url-parse');
+    const server = http.createServer(async (req, res) => {
+        res.writeHead(200, { 'Content-Type': 'text/plain' });
+        if (req.url.indexOf('favicon.ico') == -1) {
+            
+        }
+        res.end();
+    })
+    server.listen('8999', '127.0.0.1')
+});
 
 

@@ -216,6 +216,7 @@
             methods: {
                 play:function(item){
                     //播放视频
+                    Y.electron.ipcRenderer.send('play', JSON.stringify(item));
                 },
                 delItem:function(item){
                     //从数据库里删除
