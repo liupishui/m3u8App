@@ -155,13 +155,24 @@ if (!gotTheLock) {
 }
 //如果软件已经启动，则直接显示已经启动的软件
 
-ipcMain.on('downloadInfo',(evt,args)=>{
+ipcMain.on('downloadInfo', (evt, args) => {
     let fork = require('child_process').fork;
     let child = fork('./child.js');
-    //console.log('fork return pid: ' + child.pid);
-    child.on('message', function(msg){
-        windowsAll[0].send('process',JSON.stringify(msg));       
+    child.on('message', function (msg) {
+        windowsAll[0].send('process', JSON.stringify(msg));
     });
-    // child.send({m3u8Url: 'https://v4.cdtlas.com/20211113/20urU8bN/index.m3u8',destPath:'D:\\m3u81'});
     child.send(JSON.parse(args));
 });
+
+ipcMain.on('convertInfo', (evt, args) => {
+    let fork = require('child_process').fork;
+    let child = fork('./child_convert.js');
+    child.on('message', function (msg) {
+        windowsAll[0].send('convert', JSON.stringify(msg));
+    });
+    child.send(JSON.parse(args));
+});
+
+
+
+

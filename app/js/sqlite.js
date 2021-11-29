@@ -1,65 +1,79 @@
 let Database = nodeRequire('better-sqlite3');
 let fs = nodeRequire('fs');
-const DB_PATH = nodeRequire('os').homedir()+'/jiahengData/';
+const DB_PATH = nodeRequire('os').homedir()+'/m3u8data/';
 
 if(!fs.existsSync(DB_PATH)){
-    fs.mkdirSync(Y.os.homedir()+'/jiahengData/');
+    fs.mkdirSync(Y.os.homedir() +'/m3u8data/');
 }
 
 let createTable = function(){
     // console.log(this.exec('SELECT * FROM "main"."sqlite_master"'));
     // const stmt = this.prepare('ANALYZE foo.db;');
     // console.log(stmt.run());
-    var sql = `CREATE TABLE if not exists "log" (
-        "id" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
-        "time" text NOT NULL,
-        "msg" text NOT NULL DEFAULT NULL,
-        "error" integer NOT NULL DEFAULT 0,
-        "type" TEXT
-      );
-      CREATE TABLE if not exists "guanzhuang" (
-        "id" integer NOT NULL PRIMARY KEY AUTOINCREMENT,
-        "type" text,
-        "Code" TEXT,
-        "device_id" text,
-        "CustomerNum" text,
-        "UseNum" text,
-        "FillMODE" TEXT,
-        "FillErrMODE" TEXT,
-        "actualJingZweight" text,
-        "actualnetweight" text,
-        "actualbottleweight" text,
-        "actualtotalweight" text,
-        "actualSetweight" text,
-        "TimeStart" TEXT,
-        "Time" text,
-        "token" TEXT
-      );
+    var sql = `
+    CREATE TABLE if not exists "list" (
+        "id" INTEGER NOT NULL,
+        "name" TEXT,
+        "m3u8Address" TEXT,
+        "progress" TEXT,
+        "downloadPath" TEXT,
+        "over" TEXT,
+        "total" TEXT,
+        "time" TEXT,
+        "isConvert" TEXT,
+        PRIMARY KEY ("id")
+        );
       `;
       this.exec(sql);
       return true;
 }
-let logInsert = function(logObj){
-    const stmt = this.prepare('INSERT INTO log (time, msg, error, type) VALUES (?, ?, ?, ?)');
-    return stmt.run(logObj.time, logObj.msg, logObj.error, logObj.type).changes;
+//新增影片
+let movieInsert = function(movieInfo){
+    const stmt = this.prepare('INSERT INTO list (name, m3u8Address, progress, downloadPath, over, total, time, isConvert) VALUES (?, ?, ?, ?, ?, ?, ?, ?)');
+    return stmt.run(movieInfo.name, movieInfo.m3u8Address, movieInfo.progress, movieInfo.downloadPath, movieInfo.over, movieInfo.total, movieInfo.time, movieInfo.isConvert).changes;
 };
+//更新影片
+//UPDATE "main"."list" SET "downloadPath" = '2' WHERE rowid = '1'
+let movieUpdate = function (movieUpdateInfo){
+    const stmt = this.prepare('UPDATE list set "progress" = ?, "over" = ?, "total" = ?, "isConvert" = ? where "m3u8Address" = ?');
+    return stmt.run(movieUpdateInfo.progress, movieUpdateInfo.over, movieUpdateInfo.total, movieUpdateInfo.isConvert, movieUpdateInfo.m3u8Address).changes;
+}
+//查询所有信息
+let movieGetAll = function(){
+    return this.prepare('select * from list').all();
+}
+//删除指定信息
+let deleteMovieItem = function(movieInfo){
+    // DELETE FROM "main"."list" WHERE rowid = 2
+    const stmt = this.prepare('DELETE from list where "m3u8Address" = ?');
+    return stmt.run(movieInfo.m3u8Address).changes;
+}
 function my_Database(options_input){
     options_input || (options_input={});
     let options_default={
-        DB : DB_PATH+'/foo.db',
+        DB : DB_PATH+'/m3u8Downloader.db',
     };
     options = {...options_default,...options_input};
     let ReturnDB = new Database(options.DB,options);
 
     //创建基础表
-    ReturnDB.__proto__.createTable = function(){
-        createTable.call(ReturnDB,arguments[0]);
-    };
-
+    // ReturnDB.__proto__.createTable = function () {
+    //     createTable.call(ReturnDB, arguments[0]);
+    // };
+    createTable.call(ReturnDB);
     //日志插入
-    ReturnDB.__proto__.logInsert = function(){
-        logInsert.call(ReturnDB,arguments[0]);
+    ReturnDB.__proto__.movieInsert = function(){
+        return movieInsert.call(ReturnDB,arguments[0]);
     };
+    ReturnDB.__proto__.movieUpdate = function () {
+        return movieUpdate.call(ReturnDB, arguments[0]);
+    }
+    ReturnDB.__proto__.movieGetAll = function () {
+        return movieGetAll.call(ReturnDB, arguments[0]);
+    }
+    ReturnDB.__proto__.deleteMovieItem = function(){
+        return deleteMovieItem.call(ReturnDB,arguments[0]);
+    }
     return ReturnDB;
 }
 
