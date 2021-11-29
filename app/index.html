@@ -26,13 +26,77 @@
         }
     </script>
     <style>
-        *{
+        html,body{
+            margin: 0;
+            overflow: hidden;
+        }
+        button{
+            cursor: pointer;
+        }
+        #app{
             width: 100%;
-            height: 100%;
+            height: 100vh;
             position: absolute;
             overflow: hidden;
             padding: 0;
             margin: 0;
+            display: flex;
+            position: relative;
+            background: #fff;
+            flex-flow: column;
+        }
+        #app .box_download{
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-flow: column;
+        }
+        #app .box_download .hd{
+            font-size: 26px;
+        }
+        #app .box_download .bd{
+            padding: 20px 0 10px;
+            display: flex;
+            justify-content: flex-start;
+        }
+        #app .box_download .bd .item{
+            padding: 5px;
+        }
+        #app .box_download .bd .item .label{
+            width: 150px;
+            text-align: right;
+            display: inline-block;
+            padding-right: 12px;
+        }
+        #app .box_download .bd .item .form-control{
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            height: 18px;
+            padding: 4px;
+        }
+        #app .list_download{
+            flex: 1;
+            overflow: auto;
+            padding: 0 20px;
+        }
+        #app .list_download .item{
+            display: flex;
+            flex-flow: column;
+            padding: 6px 10px;
+            border-top: 1px solid #ccc;
+        }
+        #app .list_download .item_hd{
+            display: flex;
+            font-weight: bold;
+        }
+        #app .list_download .item_bd{
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        #app .list_download .item_ft{
+            display: flex;
+            color: #999;
         }
     </style>
 </head>
@@ -41,47 +105,139 @@
     <!-- <webview src="https://www.360kan.com/dianshi/list" preload="./js/preload.js"
         style="width: 100%;height:100%;position: relative;" enableremotemodule="true" nodeintegration allowpopups
         disablewebsecurity plugins id="360kan"></webview> -->
-    <webview src="https://www.360kan.com/dianshi/list?rank=rankhot&cat=%E5%89%A7%E6%83%85&year=&area=&act=" preload="./js/preload.js"
-        style="width: 100%;height:100%;position: relative;" allowpopups plugins id="360kan"></webview>
+    <!-- <webview src="https://www.360kan.com/dianshi/list?rank=rankhot&cat=%E5%89%A7%E6%83%85&year=&area=&act=" preload="./js/preload.js"
+        style="width: 100%;height:100%;position: relative;" allowpopups plugins id="360kan"></webview> -->
+    <div id="app">
+        <div class="box_download">
+            <div class="hd">m3u8下载</div>
+            <div class="bd">
+                <div class="item">
+                    <input type="text" class="form-control" v-model="addName" placeholder="请输入电影名字">
+                </div>
+                <div class="item">
+                    <input type="text" class="form-control" v-model="addM3u8Address" placeholder="请输入m3u8地址">
+                </div>
+                <div class="item">
+                    <input type="text" readonly v-model="addDownloadPath" class="form-control" placeholder="选择下载目录">
+                </div>
+                <button>开始下载</button>
+            </div>
+        </div>
+        <div class="list_download">
+            <div class="item" v-for="(item,key) in list" :key="key">
+                <div class="item_hd">
+                    {{item.name}}
+                </div>
+                <div class="item_bd">
+                    <div class="item_bd_l">
+                        <div class="address">
+                            {{item.m3u8Address}}
+                        </div>
+                        <div class="progress">
+                            <div class="progress-wp">
+                                <div class="progress-inner" :style="{width:item.progress}"></div>
+                            </div>
+                            <div class="number">
+                                {{item.over}}/{{item.total}}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="item_bd_r">
+                        <button class="btn_redownload">重新下载</button>
+                        <button class="btn_convert">转为mp4</button>
+                        <button class="btn_play">播放</button>
+                    </div>
+                </div>
+                <div class="item_ft">
+                    {{item.time}} 已经下载的部分不会重新下载
+                </div>
+            </div>
+        </div>
+    </div>
     <script src="js/jquery.js"></script>
     <script src="js/layer/layer.js"></script>
     <script src="js/lodash.min.js"></script>
     <script src="js/md5.js"></script>
+    <script src="js/vue.global.min.js"></script>
     <script type="text/javascript">
-        //如果软件已经启动，则直接显示已经启动的软件
-        Y.electron.remote.app.on('second-instance',(event,argv,workingDirectory)=>{
-            let currentWindow = Y.electron.remote.getCurrentWindow();
-            if(!currentWindow.isVisible()){
-                currentWindow.show();
-                currentWindow.focus();
-            }
-            if(currentWindow.isMinimized()){
-                currentWindow.restore();
-                currentWindow.focus();
-            }
-        })
-        const gotTheLock = Y.electron.remote.app.requestSingleInstanceLock();
-        if (!gotTheLock) {
-            Y.electron.remote.app && Y.electron.remote.app.exit();
-            Y.electron.remote.app.quit && Y.electron.remote.app.quit();
-            // if(Y.electron.remote.dialog.showMessageBoxSync({type:'warning',buttons:['确定'],title:'提示',message:'软件已经在运行，请从屏幕右下角托盘启动!'})==0){
-            //     // Y.electron.remote.app && Y.electron.remote.app.exit();
-            //     // Y.electron.remote.app.quit && Y.electron.remote.app.quit();
-            // };
+        let m3u8App = {
+            data(){
+                return {
+                    addName:'',
+                    addM3u8Address:'',
+                    addDownloadPath:'',
+                    list:[
+                        {
+                            name: '霍元甲',
+                            m3u8Address: 'https://v4.cdtlas.com/20211113/20urU8bN/index.m3u8',
+                            progress: '20.00%',
+                            downloadPath: '',
+                            over: '20',
+                            total: '200',
+                            time: '2021-11-29'
+                        },
+                        {
+                            name: '霍元甲',
+                            m3u8Address: 'https://v4.cdtlas.com/20211113/20urU8bN/index.m3u8',
+                            progress: '20.00%',
+                            downloadPath: '',
+                            over: '20',
+                            total: '200',
+                            time: '2021-11-29'
+                        },
+                        {
+                            name: '霍元甲',
+                            m3u8Address: 'https://v4.cdtlas.com/20211113/20urU8bN/index.m3u8',
+                            progress: '20.00%',
+                            downloadPath: '',
+                            over: '20',
+                            total: '200',
+                            time: '2021-11-29'
+                        },
+                        {
+                            name: '霍元甲',
+                            m3u8Address: 'https://v4.cdtlas.com/20211113/20urU8bN/index.m3u8',
+                            progress: '20.00%',
+                            downloadPath: '',
+                            over: '20',
+                            total: '200',
+                            time: '2021-11-29'
+                        },
+                        {
+                            name: '霍元甲',
+                            m3u8Address: 'https://v4.cdtlas.com/20211113/20urU8bN/index.m3u8',
+                            progress: '20.00%',
+                            downloadPath: '',
+                            over: '20',
+                            total: '200',
+                            time: '2021-11-29'
+                        },
+                        {
+                            name: '霍元甲',
+                            m3u8Address: 'https://v4.cdtlas.com/20211113/20urU8bN/index.m3u8',
+                            progress: '20.00%',
+                            downloadPath: '',
+                            over: '20',
+                            total: '200',
+                            time: '2021-11-29'
+                        },
+                        {
+                            name: '霍元甲',
+                            m3u8Address: 'https://v4.cdtlas.com/20211113/20urU8bN/index.m3u8',
+                            progress: '20.00%',
+                            downloadPath: '',
+                            over: '20',
+                            total: '200',
+                            time: '2021-11-29'
+                        },
+                    ]
+                }
+            },
+            mounted() {
+                
+            },
         }
-        //如果软件已经启动，则直接显示已经启动的软件
-        //开启调试
-        window.time = '';
-        let webview_connect = document.getElementById('360kan');
-            webview_connect.addEventListener('dom-ready', function () {
-                webview_connect.openDevTools();
-            });
-
-        webview_connect.addEventListener('ipc-message',(event)=>{
-            //console.log(JSON.stringify({time:window.time,data:event.args[0]}));
-            console.log(111);
-            Y.electron.ipcRenderer.send('urlRst',JSON.stringify({time:window.time,data:event.args[0]}));
-        })
+        Vue.createApp(m3u8App).mount('#app');
         Y.electron.ipcRenderer.send('downloadInfo',JSON.stringify({m3u8Url: 'https://v4.cdtlas.com/20211113/20urU8bN/index.m3u8',destPath:'D:\\m3u81'}));
         Y.electron.ipcRenderer.on('process',(event,args)=>{
             console.log(JSON.parse(args));

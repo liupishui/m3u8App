@@ -10,6 +10,8 @@ const {
     Tray,
     Menu
 } = electron;
+
+
 //console.log(ocrcheckcode)
 let newWin = '';
 let tray = null;
@@ -126,6 +128,33 @@ function createWindow(URL) {
     newWin.webContents.openDevTools();
     windowsAll.push(newWin);
 }
+
+//如果软件已经启动，则直接显示已经启动的软件
+const gotTheLock = app.requestSingleInstanceLock();
+if (!gotTheLock) {
+    app.exit && app.exit();
+    app.quit && app.quit();
+    // if(Y.electron.remote.dialog.showMessageBoxSync({type:'warning',buttons:['确定'],title:'提示',message:'软件已经在运行，请从屏幕右下角托盘启动!'})==0){
+    //     // Y.electron.remote.app && Y.electron.remote.app.exit();
+    //     // Y.electron.remote.app.quit && Y.electron.remote.app.quit();
+    // };
+} else {
+    app.on('second-instance', (event, argv, workingDirectory) => {
+        if(typeof(windowsAll[0])!=='undefined'){
+            if(windowsAll[0].isVisible()){
+                windowsAll[0].show();
+                windowsAll[0].focus();
+            };
+            if(windowsAll[0].isMinimized()){
+                windowsAll[0].restore();
+                windowsAll[0].focus();
+            };
+        }
+    })
+
+}
+//如果软件已经启动，则直接显示已经启动的软件
+
 ipcMain.on('downloadInfo',(evt,args)=>{
     let fork = require('child_process').fork;
     let child = fork('./child.js');
