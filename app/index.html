@@ -164,12 +164,12 @@
                                 <div class="progress-inner" :style="{width:item.progress}"></div>
                             </div>
                             <div class="number">
-                                {{item.over}}/{{item.total}}
+                                {{parseInt(item.over)}}/{{parseInt(item.total)}}
                             </div>
                         </div>
                     </div>
                     <div class="item_bd_r">
-                        <button v-if="item.over!=item.total" class="btn_redownload" @click="redownload(item)">重新下载</button>
+                        <button v-if="item.over!=item.total||item.total==0" class="btn_redownload" @click="redownload(item)">重新下载</button>
                         <button class="btn_convert" @click="convertItem(item)">转为mp4</button>
                         <button class="btn_play" @click="play(item)">播放</button>
                         <button class="btn_del" @click="delItem(item)">删除</button>
@@ -283,7 +283,7 @@
                     this.list.unshift(moveInfo);
                     //写入数据库
                     sqliteDB.movieInsert(moveInfo);
-                    Y.electron.ipcRenderer.send('downloadInfo',JSON.stringify({m3u8Url: this.addM3u8Address, destPath:this.addDownloadPath}));
+                    Y.electron.ipcRenderer.send('downloadInfo',JSON.stringify({name:this.addName, m3u8Url: this.addM3u8Address, destPath:this.addDownloadPath}));
                     this.addName == '';
                     this.addM3u8Address == '';
                 },

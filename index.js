@@ -1,7 +1,7 @@
 const electron = require('electron');
 const fs = require('fs');
 const path = require('path');
-let got = require('got');
+const http = require('http');
 let process = require('process');
 const {
     app,
@@ -26,6 +26,7 @@ app.on('window-all-closed', () => {
     // to stay active until the user quits explicitly with Cmd + Q
     if (process.platform !== 'darwin') {
         app.quit();
+        app.exit();
     }
 });
 
@@ -65,9 +66,16 @@ function loadMainProgram() {
 //     createWindow(__dirname + `/app/history.html`);
 // });
 let windowsAll = [];
-function createWindow(URL) {
+function createWindow(URL,config) {
+    config||(config={});
+    let defaultConfig = {
+        title:'m3u8下载器',
+        width:818,
+        height:585
+    }
+    var config = {...defaultConfig,...config}
     let newWin = new BrowserWindow({
-        title: 'm3u8下载器',
+        title: config.title,
         webPreferences: {
             enableRemoteModule: true,
             contextIsolation: false,
@@ -81,9 +89,9 @@ function createWindow(URL) {
             allowRunningInsecureContent: true
         },
         frame: true,
-        width: 818,
+        width: config.width,
         resizable: true,
-        height: 585,
+        height: config.height,
         center: true,
         movable: true,
         show: true,
@@ -91,11 +99,14 @@ function createWindow(URL) {
         icon: __dirname + '/app/img/icon.png'
     })
     newWin.setMenu(null);
-
+    let tray = new Tray(path.join(__dirname, '/app/img/icon.ico'));
     newWin.webContents.on('did-finish-load', function () {
         newWin.show();
     });
     newWin.on('closed', () => {
+        tray.destroy();
+        newWin.destroy();
+        tray = null;
         newWin = null;
     })
     newWin.on('close', function (event) {//阻止默认关闭事件，最小化到托盘
@@ -109,7 +120,6 @@ function createWindow(URL) {
     newWin.on('hide', function () {
         //tray.setHighlightMode('never');
     });
-    let tray = new Tray(path.join(__dirname, '/app/img/icon.ico'));
     const contextMenu = Menu.buildFromTemplate([
         {
             label: '退出', click: () => {
@@ -155,39 +165,95 @@ if (!gotTheLock) {
 }
 //如果软件已经启动，则直接显示已经启动的软件
 
+//下载
 ipcMain.on('downloadInfo', (evt, args) => {
     let fork = require('child_process').fork;
     let child = fork('./child.js');
     child.on('message', function (msg) {
         windowsAll[0].send('process', JSON.stringify(msg));
+        if(msg.over == msg.total){
+           process.kill(child.pid);
+        }
     });
     child.send(JSON.parse(args));
 });
 
+//视频转换mp4
 ipcMain.on('convertInfo', (evt, args) => {
     let fork = require('child_process').fork;
     let child = fork('./child_convert.js');
     child.on('message', function (msg) {
         windowsAll[0].send('convert', JSON.stringify(msg));
+        process.kill(child.pid);
     });
     child.send(JSON.parse(args));
 });
 
+//播放视频
 ipcMain.on('play', (evt, args) => {
     //启动http服务后打开窗口
-    const http = require('http');
-
+    let movieInfo = JSON.parse(args);
+    let serverPathRoot = movieInfo.downloadPath+'/'+movieInfo.name;
+    let server = http.createServer(async(req,res)=>{
+            let isTs = true;
+            if (req.url.indexOf('favicon.ico') !== -1) {
+                isTs = false;
+                res.end();       
+            }
+            if(req.url=='/'){
+                isTs = false;
+                res.writeHead(200, { "Content-Type": "text/html" });
+                res.write(`
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <style>
+                        body,html{margin:0;padding:0;}
+                    </style>
+                    <link href="https://cdn.bootcdn.net/ajax/libs/dplayer/1.9.1/DPlayer.min.css" rel="stylesheet">   
+                </head>
+                <body>
+                <div id="nihao" style="width:100%;height:100%;position:absolute;background:#000;z-index:1;">
+                </div>
+                <script src="https://cdn.bootcdn.net/ajax/libs/hls.js/1.0.8-0.canary.7807/hls.min.js"></script>
+                <script src="https://cdn.bootcdn.net/ajax/libs/dplayer/1.26.0/DPlayer.min.js"></script>
+                <script type="text/javascript">
+                    new DPlayer({
+                        container: document.getElementById('nihao'),
+                        autoplay:true,
+                        theme:'#01dc1c',
+                        type:'normal',
+                        video: {
+                            url: '/index.m3u8'
+                        }
+                    });
+                </script>
+                </body>
+                </html>
+                `);
+                res.end();
+            }
+            if(req.url.indexOf('.m3u8')!==-1){
+                isTs = false;
+                res.writeHead(200, { "Content-Type": "application/vnd.apple.mpegURL" });
+                res.write(fs.readFileSync(serverPathRoot+'/index.m3u8'));
+                res.end();
+            }
+            if(isTs){
+                res.writeHead(200, { "Content-Type": "video/mp2t" });
+                res.write(fs.readFileSync(serverPathRoot+'/' + req.url));
+                res.end();
+            }
+        });
     // 创建 HTTP 服务器
-    let url = require('url');
-    const URLParse = require('url-parse');
-    const server = http.createServer(async (req, res) => {
-        res.writeHead(200, { 'Content-Type': 'text/plain' });
-        if (req.url.indexOf('favicon.ico') == -1) {
-            
-        }
-        res.end();
-    })
-    server.listen('8999', '127.0.0.1')
+    server.listen({
+        host : '127.0.0.1',
+        port : 0,
+        exclusive:false
+    },(err)=>{
+        address = server.address();
+        createWindow('http://'+address.address+':'+address.port+'/',{title:movieInfo.name,width:1200,height:parseInt(9/16*1200)});
+    });
 });
 
 
