@@ -1,5 +1,5 @@
 const electron = require('electron');
-const fs = require('fs');
+const fs = require('fs-extra')
 const path = require('path');
 const http = require('http');
 let process = require('process');
@@ -37,22 +37,22 @@ app.on('activate', () => {
         loadMainProgram();
     }
 });
-//设置开机启动开始
-const exeName = path.basename(process.execPath)
-if (app.isPackaged) {
-    //设置开机启动
-    app.setLoginItemSettings({
-        openAtLogin: true
-    });
-}
-// app.setLoginItemSettings({
-//   openAtLogin: true,
-//   openAsHidden:false,
-//   path: process.execPath,
-//   args: [
-//     '--processStart', `"${exeName}"`,
-//   ]
-// })
+//设置开机启动开始 不需要开机启动注释掉
+// const exeName = path.basename(process.execPath)
+// if (app.isPackaged) {
+//     //设置开机启动
+//     app.setLoginItemSettings({
+//         openAtLogin: true
+//     });
+// }
+// // app.setLoginItemSettings({
+// //   openAtLogin: true,
+// //   openAsHidden:false,
+// //   path: process.execPath,
+// //   args: [
+// //     '--processStart', `"${exeName}"`,
+// //   ]
+// // })
 app.allowRendererProcessReuse = false;
 //设置开机启动结束
 function loadMainProgram() {
@@ -86,7 +86,8 @@ function createWindow(URL,config) {
             webviewTag: true,
             webSecurity: false,
             allowRunningInsecureContent: true,
-            allowRunningInsecureContent: true
+            allowRunningInsecureContent: true,
+            preload:`${__dirname}/background.js`
         },
         frame: true,
         width: config.width,
@@ -133,7 +134,7 @@ function createWindow(URL,config) {
         newWin.isVisible() ? newWin.setSkipTaskbar(false) : newWin.setSkipTaskbar(true);
     })
     newWin.loadURL(URL);
-    newWin.webContents.openDevTools();
+    // newWin.webContents.openDevTools();
     windowsAll.push(newWin);
 }
 
@@ -173,6 +174,9 @@ ipcMain.on('downloadInfo', (evt, args) => {
            process.kill(child.pid);
         }
     });
+    windowsAll[0].on('close',()=>{
+        process.kill(child.pid);
+    })
     child.send(JSON.parse(args));
 });
 
@@ -184,6 +188,10 @@ ipcMain.on('convertInfo', (evt, args) => {
         windowsAll[0].send('convert', JSON.stringify(msg));
         process.kill(child.pid);
     });
+    //主进程关闭同时关闭子进程
+    windowsAll[0].on('close', () => {
+        process.kill(child.pid);
+    })
     child.send(JSON.parse(args));
 });
 
@@ -198,38 +206,29 @@ ipcMain.on('play', (evt, args) => {
                 isTs = false;
                 res.end();       
             }
-            if(req.url=='/'){
+            if (req.url == '/') {
                 isTs = false;
                 res.writeHead(200, { "Content-Type": "text/html" });
-                res.write(`
-                <!DOCTYPE html>
-                <html>
-                <head>
-                    <style>
-                        body,html{margin:0;padding:0;}
-                    </style>
-                    <link href="https://cdn.bootcdn.net/ajax/libs/dplayer/1.9.1/DPlayer.min.css" rel="stylesheet">   
-                </head>
-                <body>
-                <div id="nihao" style="width:100%;height:100%;position:absolute;background:#000;z-index:1;">
-                </div>
-                <script src="https://cdn.bootcdn.net/ajax/libs/hls.js/1.0.8-0.canary.7807/hls.min.js"></script>
-                <script src="https://cdn.bootcdn.net/ajax/libs/dplayer/1.26.0/DPlayer.min.js"></script>
-                <script type="text/javascript">
-                    new DPlayer({
-                        container: document.getElementById('nihao'),
-                        autoplay:true,
-                        theme:'#01dc1c',
-                        type:'normal',
-                        video: {
-                            url: '/index.m3u8'
-                        }
-                    });
-                </script>
-                </body>
-                </html>
-                `);
+                res.write(fs.readFileSync(`${__dirname}/player/index.html`));
                 res.end();
+            }
+            if (req.url.indexOf('static') !== -1) {
+                isTs = false;
+                let contentType = 'text/html';
+                if (req.url.indexOf('.js') !== -1) {
+                    contentType = 'application/x-javascript';
+                }
+                if (req.url.indexOf('.css') !== -1) {
+                    contentType = 'text/css';
+                }
+                if(fs.existsSync(`${__dirname}/player/${req.url}`)){
+                    res.writeHead(200, { "Content-Type": contentType });
+                    res.write(fs.readFileSync(`${__dirname}/player/${req.url}`));
+                    res.end();
+                }else{
+                    res.writeHead(404, { "Content-Type": contentType });
+                    res.end();
+                };
             }
             if(req.url.indexOf('.m3u8')!==-1){
                 isTs = false;

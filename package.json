@@ -19,7 +19,7 @@
   },
   "build": {
     "appId": "com.qk6080",
-    "asar": false,
+    "asar": true,
     "productName": "m3u8下载器",
     "mac": {
       "category": "your.app.category.type"
@@ -34,7 +34,7 @@
     "bufferutil": "^4.0.5",
     "form-data": "^3.0.0",
     "got": "^11.8.2",
-    "m3u8utils": "^1.0.2",
+    "m3u8utils": "^1.0.3",
     "request": "^2.88.2",
     "url-parse": "^1.5.3",
     "utf-8-validate": "^5.0.7",

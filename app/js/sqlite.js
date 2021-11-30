@@ -1,9 +1,12 @@
 let Database = nodeRequire('better-sqlite3');
 let fs = nodeRequire('fs');
-const DB_PATH = nodeRequire('os').homedir()+'/m3u8data/';
+let electron = nodeRequire('electron');
+let path = nodeRequire('path');
+// const DB_PATH = nodeRequire('os').homedir() + '/m3u8data/';
+const DB_PATH = path.dirname(electron.remote.app.getPath('exe')) + '/data/';
 
 if(!fs.existsSync(DB_PATH)){
-    fs.mkdirSync(Y.os.homedir() +'/m3u8data/');
+    fs.mkdirSync(DB_PATH, { recursive: true });
 }
 
 let createTable = function(){
@@ -40,7 +43,7 @@ let movieUpdate = function (movieUpdateInfo){
 }
 //查询所有信息
 let movieGetAll = function(){
-    return this.prepare('select * from list').all();
+    return this.prepare('select * from list order by id desc').all();
 }
 //删除指定信息
 let deleteMovieItem = function(movieInfo){

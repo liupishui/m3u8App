@@ -25,7 +25,7 @@
             net: nodeRequire('net')
         }
     </script>
-    <style>
+    <style type="text/css">
         html,body{
             margin: 0;
             overflow: hidden;
@@ -124,6 +124,9 @@
             color: #999;
             font-size: 12px;
         }
+        [v-cloak]{
+            display: none
+        }
     </style>
 </head>
 
@@ -149,7 +152,7 @@
                 <button @click="addDownloadItem">开始下载</button>
             </div>
         </div>
-        <div class="list_download">
+        <div class="list_download" v-cloak>
             <div class="item" v-for="(item,key) in list" :key="key">
                 <div class="item_hd">
                     {{item.name}}
