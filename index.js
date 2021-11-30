@@ -100,12 +100,10 @@ function createWindow(URL,config) {
         icon: __dirname + '/app/img/icon.png'
     })
     newWin.setMenu(null);
-    let tray = new Tray(path.join(__dirname, '/app/img/icon.ico'));
     newWin.webContents.on('did-finish-load', function () {
         newWin.show();
     });
     newWin.on('closed', () => {
-        tray.destroy();
         newWin.destroy();
     })
     newWin.on('close', function (event) {//阻止默认关闭事件，最小化到托盘
@@ -119,6 +117,7 @@ function createWindow(URL,config) {
     newWin.on('hide', function () {
         //tray.setHighlightMode('never');
     });
+    let tray = new Tray(path.join(__dirname, '/app/img/icon.ico'));
     const contextMenu = Menu.buildFromTemplate([
         {
             label: '退出', click: () => {
@@ -165,13 +164,17 @@ if (!gotTheLock) {
 //如果软件已经启动，则直接显示已经启动的软件
 
 //下载
-ipcMain.on('downloadInfo', (evt, args) => {
+ipcMain.on('downloadInfo', async (evt, args) => {
     let fork = require('child_process').fork;
     let child = fork(`${__dirname}/child.js`);
     child.on('message', function (msg) {
-        windowsAll[0].send('process', JSON.stringify(msg));
-        if(msg.over == msg.total){
-           process.kill(child.pid);
+        try{
+            windowsAll[0].send('process', JSON.stringify(msg));
+            if (msg.over == msg.total) {
+                process.kill(child.pid);
+            }
+        }catch(e){
+
         }
     });
     windowsAll[0].on('close',()=>{
@@ -183,12 +186,18 @@ ipcMain.on('downloadInfo', (evt, args) => {
 });
 
 //视频转换mp4
-ipcMain.on('convertInfo', (evt, args) => {
+ipcMain.on('convertInfo', async (evt, args) => {
     let fork = require('child_process').fork;
-    let child = fork(`${__dirname}/child.js`);
+    let child = fork(`${__dirname}/child_convert.js`);
     child.on('message', function (msg) {
-        windowsAll[0].send('convert', JSON.stringify(msg));
-        process.kill(child.pid);
+        try {
+            windowsAll[0].send('process', JSON.stringify(msg));
+            if (msg.over == msg.total) {
+                process.kill(child.pid);
+            }
+        } catch (e) {
+
+        }
     });
     //主进程关闭同时关闭子进程
     windowsAll[0].on('close', () => {
@@ -200,7 +209,7 @@ ipcMain.on('convertInfo', (evt, args) => {
 });
 
 //播放视频
-ipcMain.on('play', (evt, args) => {
+ipcMain.on('play', async (evt, args) => {
     //启动http服务后打开窗口
     let movieInfo = JSON.parse(args);
     let serverPathRoot = movieInfo.downloadPath+'/'+movieInfo.name;
