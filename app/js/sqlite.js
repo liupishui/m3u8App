@@ -2,8 +2,15 @@ let Database = nodeRequire('better-sqlite3');
 let fs = nodeRequire('fs');
 let electron = nodeRequire('electron');
 let path = nodeRequire('path');
-// const DB_PATH = nodeRequire('os').homedir() + '/m3u8data/';
-const DB_PATH = path.dirname(electron.remote.app.getPath('exe')) + '/data/';
+
+// 建议不要将数据放在exe文件夹内，防止升级时数据被删除.
+// const DB_PATH = path.dirname(electron.remote.app.getPath('exe')) + '/data/';
+
+var crypto = nodeRequire('crypto');
+var md5 = crypto.createHash("md5");
+md5.update(path.dirname(electron.remote.app.getPath('exe')));
+var str=md5.digest('hex');
+const DB_PATH = nodeRequire('os').homedir() + '/'+str+'/';
 
 if(!fs.existsSync(DB_PATH)){
     fs.mkdirSync(DB_PATH, { recursive: true });
