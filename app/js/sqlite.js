@@ -54,7 +54,7 @@ let deleteMovieItem = function(movieInfo){
 function my_Database(options_input){
     options_input || (options_input={});
     let options_default={
-        DB : DB_PATH+'/m3u8Downloader.db',
+        DB : DB_PATH+'/data.db',
     };
     options = {...options_default,...options_input};
     let ReturnDB = new Database(options.DB,options);
