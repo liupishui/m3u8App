@@ -225,7 +225,7 @@
                     //从数据库里删除
                     if(confirm('确定要删除吗？')){
                         sqliteDB.deleteMovieItem(item);
-                        this.list.splice(_.findIndex(this.list, { m3u8Address: item.addM3u8Address }), 1);
+                        this.list.splice(_.findIndex(this.list, { m3u8Address: item.m3u8Address }), 1);
                     }
                 },
                 convertItem:function(item){
