@@ -167,7 +167,7 @@ if (!gotTheLock) {
 //下载
 ipcMain.on('downloadInfo', (evt, args) => {
     let fork = require('child_process').fork;
-    let child = fork('./child.js');
+    let child = fork(`${__dirname}/child.js`);
     child.on('message', function (msg) {
         windowsAll[0].send('process', JSON.stringify(msg));
         if(msg.over == msg.total){
@@ -175,7 +175,9 @@ ipcMain.on('downloadInfo', (evt, args) => {
         }
     });
     windowsAll[0].on('close',()=>{
-        process.kill(child.pid);
+        try {
+            process.kill(child.pid);
+        } catch (e) { }
     })
     child.send(JSON.parse(args));
 });
@@ -183,14 +185,16 @@ ipcMain.on('downloadInfo', (evt, args) => {
 //视频转换mp4
 ipcMain.on('convertInfo', (evt, args) => {
     let fork = require('child_process').fork;
-    let child = fork('./child_convert.js');
+    let child = fork(`${__dirname}/child.js`);
     child.on('message', function (msg) {
         windowsAll[0].send('convert', JSON.stringify(msg));
         process.kill(child.pid);
     });
     //主进程关闭同时关闭子进程
     windowsAll[0].on('close', () => {
-        process.kill(child.pid);
+        try{
+            process.kill(child.pid);
+        }catch(e){}
     })
     child.send(JSON.parse(args));
 });

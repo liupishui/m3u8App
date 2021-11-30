@@ -33,6 +33,7 @@
     "better-sqlite3": "^7.4.5",
     "bufferutil": "^4.0.5",
     "form-data": "^3.0.0",
+    "fs-extra": "^10.0.0",
     "got": "^11.8.2",
     "m3u8utils": "^1.0.3",
     "request": "^2.88.2",
