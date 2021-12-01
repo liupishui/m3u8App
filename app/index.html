@@ -161,34 +161,36 @@
                 <button @click="addDownloadItem">开始下载</button>
             </div>
         </div>
-        <div class="list_download" v-cloak>
-            <div class="item" v-for="(item,key) in list" :key="key">
-                <div class="item_hd">
-                    {{item.name}}
-                </div>
-                <div class="item_bd">
-                    <div class="item_bd_l">
-                        <div class="address">
-                            {{item.m3u8Address}}
+        <div class="list_download">
+            <div v-cloak>
+                <div class="item" v-for="(item,key) in list" :key="key">
+                    <div class="item_hd">
+                        {{item.name}}
+                    </div>
+                    <div class="item_bd">
+                        <div class="item_bd_l">
+                            <div class="address">
+                                {{item.m3u8Address}}
+                            </div>
+                            <div class="progress">
+                                <div class="progress-wp">
+                                    <div class="progress-inner" :style="{width:item.progress}"></div>
+                                </div>
+                                <div class="number">
+                                    {{parseInt(item.over)}}/{{parseInt(item.total)}}
+                                </div>
+                            </div>
                         </div>
-                        <div class="progress">
-                            <div class="progress-wp">
-                                <div class="progress-inner" :style="{width:item.progress}"></div>
-                            </div>
-                            <div class="number">
-                                {{parseInt(item.over)}}/{{parseInt(item.total)}}
-                            </div>
+                        <div class="item_bd_r">
+                            <button v-if="item.over!=item.total||item.total==0" class="btn_redownload" @click="redownload(item)">重新下载</button>
+                            <button class="btn_convert" @click="convertItem(item)">转为mp4</button>
+                            <button class="btn_play" @click="play(item)">播放</button>
+                            <button class="btn_del" @click="delItem(item)">删除</button>
                         </div>
                     </div>
-                    <div class="item_bd_r">
-                        <button v-if="item.over!=item.total||item.total==0" class="btn_redownload" @click="redownload(item)">重新下载</button>
-                        <button class="btn_convert" @click="convertItem(item)">转为mp4</button>
-                        <button class="btn_play" @click="play(item)">播放</button>
-                        <button class="btn_del" @click="delItem(item)">删除</button>
+                    <div class="item_ft">
+                        {{item.time}} 已经下载的部分不会重新下载
                     </div>
-                </div>
-                <div class="item_ft">
-                    {{item.time}} 已经下载的部分不会重新下载
                 </div>
             </div>
         </div>
@@ -377,15 +379,39 @@
                 if(Y.fs.statSync(e.originalEvent.dataTransfer.files[0].path).isDirectory()){
                     let files = Y.fs.readdirSync(e.originalEvent.dataTransfer.files[0].path);
                     let m3u8FileArray = _.filter(files,function(val){
-                            return val.indexOf('.m3u8')!==-1;
+                            return val.indexOf('index.m3u8')!==-1;
                         });
                         if(m3u8FileArray.length>0){
-                            console.log();
+                            let movieInfo = {
+                                name: Y.path.basename(e.originalEvent.dataTransfer.files[0].path),
+                                m3u8Address: e.originalEvent.dataTransfer.files[0].path+'/index.m3u8',
+                                progress: '0%',
+                                downloadPath: Y.path.dirname(e.originalEvent.dataTransfer.files[0].path),
+                                over:0,
+                                total:0,
+                                time:new Date().toLocaleDateString('chinese',{hour12:false}),
+                                isConvert:0,
+                                isConverting:0
+                            }
+                            let overMovie = _.filter(appM3u8.$data.list, { m3u8Address: e.originalEvent.dataTransfer.files[0].path + '/index.m3u8' });
+                            if(overMovie.length>0){//如果已经存在勿重复添加
+                                layer.msg(overMovie[0].name + ':' + overMovie[0].m3u8Address + ' 已经在下载列表中，请勿重复下载');
+                            }else{
+                                sqliteDB.movieInsert(movieInfo);
+                                appM3u8.$data.list.unshift(movieInfo);
+                            }
                         }else{
                             layer.msg('文件夹内没有.m3u8文件');
                         }
                 }else{
-                    console.log(1)
+                    if(Y.path.basename(e.originalEvent.dataTransfer.files[0].path).indexOf('.m3u8')!==-1){
+                        appM3u8.$data.addM3u8Address = e.originalEvent.dataTransfer.files[0].path;
+                        layer.msg('请继续输入电影名字和选择下载路径',function(){
+                            $("[placeholder=请输入电影名字]").focus();
+                        });
+                    }else{
+                        layer.msg('请拖入正确的m3u8文件');
+                    };
                 }
             })
     </script>

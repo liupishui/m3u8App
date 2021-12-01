@@ -35,7 +35,7 @@
     "form-data": "^3.0.0",
     "fs-extra": "^10.0.0",
     "got": "^11.8.2",
-    "m3u8utils": "^1.0.3",
+    "m3u8utils": "^1.0.4",
     "request": "^2.88.2",
     "url-parse": "^1.5.3",
     "utf-8-validate": "^5.0.7",
