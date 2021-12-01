@@ -246,7 +246,7 @@ ipcMain.on('play', async (evt, args) => {
             if(req.url.indexOf('.m3u8')!==-1){
                 isTs = false;
                 res.writeHead(200, { "Content-Type": "application/vnd.apple.mpegURL" });
-                res.write(fs.readFileSync(serverPathRoot+'/index.m3u8'));
+                res.write(fs.readFileSync(serverPathRoot+'/index_new.m3u8'));
                 res.end();
             }
             if(isTs){
