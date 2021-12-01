@@ -15,3 +15,5 @@ node-gyp rebuild --target=10.4.7 --arch=x64 --target_platform=win32-x64 --dist-u
 添加本地已经下载文件
 
 本地m3u8文件读取下载
+
+转换完成打开文件夹

@@ -153,7 +153,7 @@
                     <input type="text" class="form-control" v-model="addName" placeholder="请输入电影名字">
                 </div>
                 <div class="item">
-                    <input type="text" class="form-control" v-model="addM3u8Address" placeholder="请输入m3u8地址/将m3u8文件拖拽到此">
+                    <input type="text" class="form-control" v-model="addM3u8Address" style="width: 249px;" placeholder="请输入m3u8地址或将m3u8文件拖拽到此">
                 </div>
                 <div class="item">
                     <input type="text" readonly v-model="addDownloadPath" class="form-control" @click="selectDownloadPath" placeholder="选择下载目录">
@@ -259,7 +259,7 @@
                 },
                 redownload:function(item){
                     //重新下载
-                    Y.electron.ipcRenderer.send('downloadInfo', JSON.stringify({name:item.name, m3u8Url: item.m3u8Address, destPath: item.downloadPath}));
+                    Y.electron.ipcRenderer.send('downloadInfo', JSON.stringify({name:item.name, m3u8Url: item.downloadPath + '/' + item.name + '/index.m3u8', destPath: item.downloadPath}));
                 },
                 addDownloadItem:function(){
                             // name: '霍元甲',
@@ -320,21 +320,22 @@
         //Y.electron.ipcRenderer.send('downloadInfo',JSON.stringify({m3u8Url: 'https://v4.cdtlas.com/20211113/20urU8bN/index.m3u8',destPath:'D:\\m3u81'}));
         window.movieInfoCurr = {};
         movieUpdateFun = _.throttle(function () {
-                console.log(window.movieInfoCurr);
+                // console.log(window.movieInfoCurr);
                 sqliteDB.movieUpdate(window.movieInfoCurr);
-            }, 200);
+            }, 300);
 
         Y.electron.ipcRenderer.on('process', (event, args) => {
                 //更新下载进度
                 var receiveData = JSON.parse(args);
-                var movieInfo = _.filter(appM3u8.$data.list, { m3u8Address: JSON.parse(args).m3u8Url });
+                //D:\\m3u8/测试4/index.m3u8"
+                var movieInfo = _.filter(appM3u8.$data.list, function(item){ return item.m3u8Address == JSON.parse(args).m3u8Url || (item.downloadPath + '/' + item.name + '/index.m3u8') == JSON.parse(args).m3u8Url; });
                 if (movieInfo.length > 0) {
                     movieInfo[0].over = receiveData.over;
                     movieInfo[0].total = receiveData.total;
                     movieInfo[0].progress = ((receiveData.over / receiveData.total) * 100).toFixed(2) + '%';
                     window.movieInfoCurr = movieInfo[0];
                     movieUpdateFun();
-                    if(over===total){
+                    if(movieInfo[0].over=== movieInfo[0].total){
                         sqliteDB.movieUpdate(movieInfo[0]);
                     }
                 };
@@ -344,6 +345,7 @@
                 var receiveData = JSON.parse(args);
                 var movieInfo = _.filter(appM3u8.$data.list, { m3u8Address: JSON.parse(args).m3u8Url });
                 if (movieInfo.length > 0) {
+                    Y.electron.remote.shell.showItemInFolder(movieInfo.downloadPath + '\\' + movieInfo.name + '\\' + movieInfo.name + '.mp4');
                     movieInfo[0].isConvert = 1;
                     movieInfo[0].isConverting = 0;
                     sqliteDB.movieUpdate(movieInfo[0]);
