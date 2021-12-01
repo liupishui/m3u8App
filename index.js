@@ -133,7 +133,7 @@ function createWindow(URL,config) {
         newWin.isVisible() ? newWin.setSkipTaskbar(false) : newWin.setSkipTaskbar(true);
     })
     newWin.loadURL(URL);
-    // newWin.webContents.openDevTools();
+    newWin.webContents.openDevTools();
     windowsAll.push(newWin);
 }
 

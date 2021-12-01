@@ -124,6 +124,15 @@
             color: #999;
             font-size: 12px;
         }
+        .tip{
+            box-shadow: 0 0 1px #ccc;
+            line-height: 2.4;
+            text-indent: 2em;
+            color: #de0000;
+            background: #000;
+            font-size: 12px;
+            letter-spacing: 1px;
+        }
         [v-cloak]{
             display: none
         }
@@ -144,7 +153,7 @@
                     <input type="text" class="form-control" v-model="addName" placeholder="请输入电影名字">
                 </div>
                 <div class="item">
-                    <input type="text" class="form-control" v-model="addM3u8Address" placeholder="请输入m3u8地址">
+                    <input type="text" class="form-control" v-model="addM3u8Address" placeholder="请输入m3u8地址/将m3u8文件拖拽到此">
                 </div>
                 <div class="item">
                     <input type="text" readonly v-model="addDownloadPath" class="form-control" @click="selectDownloadPath" placeholder="选择下载目录">
@@ -182,6 +191,9 @@
                     {{item.time}} 已经下载的部分不会重新下载
                 </div>
             </div>
+        </div>
+        <div class="tip">
+            将包含下载m3u8的文件夹(<i>文件夹名会被当做电影名字</i>)拖拽到此窗口添加下载记录
         </div>
     </div>
     <script src="js/jquery.js"></script>
@@ -334,6 +346,47 @@
                     movieInfo[0].isConverting = 0;
                     sqliteDB.movieUpdate(movieInfo[0]);
                 };
+            })
+            $(document).on({
+                'drop': function (e) {
+                    e.preventDefault();
+                },
+                'dragleave': function (e) {
+                    e.preventDefault();
+                },
+                'dragenter': function (e) {
+                    e.preventDefault();
+                },
+                'dragover': function (e) {
+                    e.preventDefault();
+                }
+            })
+            $("body").on('drop',function(e){
+                //                       
+                        //  name: this.addName,
+                        // m3u8Address: this.addM3u8Address,
+                        // progress: '0%',
+                        // downloadPath: this.addDownloadPath,
+                        // over: 0,
+                        // total: 0,
+                        // time: new Date().toLocaleString('chinese', { hour12: false }),
+                        // isConvert:0,
+                        // isConverting:false
+                //文件夹内是否有.m3u8文件//
+                //console.log(e.originalEvent.dataTransfer.files[0]);
+                if(Y.fs.statSync(e.originalEvent.dataTransfer.files[0].path).isDirectory()){
+                    let files = Y.fs.readdirSync(e.originalEvent.dataTransfer.files[0].path);
+                    let m3u8FileArray = _.filter(files,function(val){
+                            return val.indexOf('.m3u8')!==-1;
+                        });
+                        if(m3u8FileArray.length>0){
+                            console.log();
+                        }else{
+                            layer.msg('文件夹内没有.m3u8文件');
+                        }
+                }else{
+                    console.log(1)
+                }
             })
     </script>
 </body>
