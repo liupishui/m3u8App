@@ -172,6 +172,9 @@ ipcMain.on('downloadInfo', async (evt, args) => {
     child.on('message', function (msg) {
         try{
             windowsAll[0].send('process', JSON.stringify(msg));
+            // if(msg.over<5){
+            //     console.log(msg)
+            // }
             if (msg.over == msg.total) {
                 process.kill(child.pid);
             }
