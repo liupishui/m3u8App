@@ -3,6 +3,8 @@ const fs = require('fs-extra')
 const path = require('path');
 const http = require('http');
 let process = require('process');
+const { resolve } = require('path');
+const { rejects } = require('assert');
 const {
     app,
     BrowserWindow,
@@ -191,7 +193,7 @@ ipcMain.on('convertInfo', async (evt, args) => {
     let child = fork(`${__dirname}/child_convert.js`);
     child.on('message', function (msg) {
         try {
-            windowsAll[0].send('process', JSON.stringify(msg));
+            windowsAll[0].send('convert', JSON.stringify(msg));
             if (msg.over == msg.total) {
                 process.kill(child.pid);
             }
@@ -208,6 +210,17 @@ ipcMain.on('convertInfo', async (evt, args) => {
     child.send(JSON.parse(args));
 });
 
+//读取资源
+let getLocalData = function (dataPath) {
+    return new Promise((resolve, rejects) => {
+        let timmer = setInterval(() => {
+            if (fs.existsSync(dataPath)) {
+                resolve(fs.readFileSync(dataPath));
+                clearInterval(timmer);
+            }
+        }, 200)
+    })
+}
 //播放视频
 ipcMain.on('play', async (evt, args) => {
     //启动http服务后打开窗口
@@ -236,7 +249,8 @@ ipcMain.on('play', async (evt, args) => {
                 }
                 if(fs.existsSync(`${__dirname}/player/${req.url}`)){
                     res.writeHead(200, { "Content-Type": contentType });
-                    res.write(fs.readFileSync(`${__dirname}/player/${req.url}`));
+                    let rstData = await getLocalData(`${__dirname}/player/${req.url}`);
+                    res.write(rstData);
                     res.end();
                 }else{
                     res.writeHead(404, { "Content-Type": contentType });
@@ -251,7 +265,9 @@ ipcMain.on('play', async (evt, args) => {
             }
             if(isTs){
                 res.writeHead(200, { "Content-Type": "video/mp2t" });
-                res.write(fs.readFileSync(serverPathRoot+'/' + req.url));
+                let tsPathCurr = serverPathRoot + '/' + req.url;
+                let rstData = await getLocalData(tsPathCurr);
+                res.write(rstData);
                 res.end();
             }
         });

@@ -244,7 +244,7 @@
                 },
                 convertItem:function(item){
                     //格式转换
-                    console.log(item)
+                    // console.log(item)
                     if(item.over!=item.total){
                         layer.msg('请下载完后进行转换!');
                     }else if(item.isConvert!=0 && item.isConvert!=null){
@@ -259,7 +259,12 @@
                 },
                 redownload:function(item){
                     //重新下载
-                    Y.electron.ipcRenderer.send('downloadInfo', JSON.stringify({name:item.name, m3u8Url: item.downloadPath + '/' + item.name + '/index.m3u8', destPath: item.downloadPath}));
+                    let m3u8LocalPath = item.downloadPath + '/' + item.name + '/index.m3u8';
+                    if(Y.fs.existsSync(m3u8LocalPath)){
+                        Y.electron.ipcRenderer.send('downloadInfo', JSON.stringify({ name: item.name, m3u8Url: m3u8LocalPath, destPath: item.downloadPath }));
+                    }else{
+                        Y.electron.ipcRenderer.send('downloadInfo', JSON.stringify({ name: item.name, m3u8Url: item.m3u8Address, destPath: item.downloadPath }));
+                    }
                 },
                 addDownloadItem:function(){
                             // name: '霍元甲',
@@ -334,6 +339,7 @@
                     movieInfo[0].total = receiveData.total;
                     movieInfo[0].progress = ((receiveData.over / receiveData.total) * 100).toFixed(2) + '%';
                     window.movieInfoCurr = movieInfo[0];
+                    // console.log(args,movieInfo[0].over, movieInfo[0].total);
                     movieUpdateFun();
                     if(movieInfo[0].over=== movieInfo[0].total){
                         sqliteDB.movieUpdate(movieInfo[0]);
@@ -345,9 +351,10 @@
                 var receiveData = JSON.parse(args);
                 var movieInfo = _.filter(appM3u8.$data.list, { m3u8Address: JSON.parse(args).m3u8Url });
                 if (movieInfo.length > 0) {
-                    Y.electron.remote.shell.showItemInFolder(movieInfo.downloadPath + '\\' + movieInfo.name + '\\' + movieInfo.name + '.mp4');
+                    Y.electron.remote.shell.showItemInFolder(movieInfo[0].downloadPath + '\\' + movieInfo[0].name + '\\' + movieInfo[0].name + '.mp4');
                     movieInfo[0].isConvert = 1;
                     movieInfo[0].isConverting = 0;
+                    // console.logconsole.log(movieInfo[0]);
                     sqliteDB.movieUpdate(movieInfo[0]);
                 };
             })
