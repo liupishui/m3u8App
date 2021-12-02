@@ -225,10 +225,14 @@ let getLocalData = function (dataPath) {
     })
 }
 //播放视频
+let m3u8utils = require('m3u8utils');
 ipcMain.on('play', async (evt, args) => {
     //启动http服务后打开窗口
     let movieInfo = JSON.parse(args);
     let serverPathRoot = movieInfo.downloadPath+'/'+movieInfo.name;
+    let m3u8Path = fs.existsSync(serverPathRoot+'/index_new.m3u8')?serverPathRoot+'/index_new.m3u8':serverPathRoot+'/index.m3u8';
+    let DataM3u8 = await m3u8utils.parseM3u8(m3u8Path);
+    // console.log(DataM3u8.segments);
     let server = http.createServer(async(req,res)=>{
             let isTs = true;
             if (req.url.indexOf('favicon.ico') !== -1) {
@@ -273,8 +277,20 @@ ipcMain.on('play', async (evt, args) => {
             if(isTs){
                 res.writeHead(200, { "Content-Type": "video/mp2t" });
                 let tsPathCurr = serverPathRoot + '/' + req.url;
-                let rstData = await getLocalData(tsPathCurr);
-                res.write(rstData);
+                let rstData = '';
+                //如果文件不存在，则看下一个文件是否存在，如果存在则返回，如果不存在则等待。
+                let hasNext = false;
+                if(!fs.existsSync(tsPathCurr)){
+                    if(fs.existsSync(DataM3u8.segments[DataM3u8.segments.findIndex(function(val){return val.uri.indexOf(req.url)!==-1;})+1].uri)){
+                        hasNext = true;
+                        res.write(fs.readFileSync(DataM3u8.segments[DataM3u8.segments.findIndex(function(val){return val.uri.indexOf(req.url)!==-1;})+1].uri));
+                    }
+                }
+                if(hasNext === false){
+                    rstData = await getLocalData(tsPathCurr);
+                    //DataM3u8.segments
+                    res.write(rstData);
+                }
                 res.end();
             }
         });
