@@ -59,7 +59,7 @@ app.allowRendererProcessReuse = false;
 //设置开机启动结束
 function loadMainProgram() {
     //创建窗口
-    createWindow(__dirname + `/app/index.html`);
+    createWindow(__dirname + `/app/index.html`, { easyClose:false });
     //createWindow(`http://192.168.1.200:5698/index.html`);
     //createWindow(`http://a.zbjiaheng.cn/caiji/default.aspx`);
 }
@@ -73,7 +73,9 @@ function createWindow(URL,config) {
     let defaultConfig = {
         title:'m3u8下载器',
         width:818,
-        height:585
+        height:585,
+        easyClose:true,// 默认点击窗口右上角的按钮可以关闭
+        setAlwaysOnTop:false,//默认不置顶
     }
     var config = {...defaultConfig,...config}
     let newWin = new BrowserWindow({
@@ -105,21 +107,28 @@ function createWindow(URL,config) {
     newWin.webContents.on('did-finish-load', function () {
         newWin.show();
     });
-    newWin.on('closed', () => {
-        newWin.destroy();
-    })
-    newWin.on('close', function (event) {//阻止默认关闭事件，最小化到托盘
-        newWin.hide();
-        newWin.setSkipTaskbar(true);
-        event.preventDefault();
-    });
+    let tray = new Tray(path.join(__dirname, '/app/img/icon.ico'));
+    if(config.easyClose){
+        newWin.on('closed', () => {
+            newWin.destroy();
+            tray.destroy();
+        })
+    }else{
+        newWin.on('close', function (event) {//阻止默认关闭事件，最小化到托盘
+            newWin.hide();
+            newWin.setSkipTaskbar(true);
+            event.preventDefault();
+        });
+    }
+    if (config.setAlwaysOnTop){
+        newWin.setAlwaysOnTop(true);
+    };
     newWin.on('show', function () {
         //tray.setHighlightMode('always');
     });
     newWin.on('hide', function () {
         //tray.setHighlightMode('never');
     });
-    let tray = new Tray(path.join(__dirname, '/app/img/icon.ico'));
     const contextMenu = Menu.buildFromTemplate([
         {
             label: '退出', click: () => {
@@ -280,11 +289,15 @@ ipcMain.on('play', async (evt, args) => {
                 let rstData = '';
                 //如果文件不存在，则看下一个文件是否存在，如果存在则返回，如果不存在则等待。
                 let hasNext = false;
-                if(!fs.existsSync(tsPathCurr)){
-                    if(fs.existsSync(DataM3u8.segments[DataM3u8.segments.findIndex(function(val){return val.uri.indexOf(req.url)!==-1;})+1].uri)){
-                        hasNext = true;
-                        res.write(fs.readFileSync(DataM3u8.segments[DataM3u8.segments.findIndex(function(val){return val.uri.indexOf(req.url)!==-1;})+1].uri));
+                try{
+                    if(!fs.existsSync(tsPathCurr)){
+                        if(fs.existsSync(DataM3u8.segments[DataM3u8.segments.findIndex(function(val){return val.uri.indexOf(req.url)!==-1;})+1].uri)){
+                            hasNext = true;
+                            res.write(fs.readFileSync(DataM3u8.segments[DataM3u8.segments.findIndex(function(val){return val.uri.indexOf(req.url)!==-1;})+1].uri));
+                        }
                     }
+                }catch(e){
+
                 }
                 if(hasNext === false){
                     rstData = await getLocalData(tsPathCurr);
@@ -301,7 +314,7 @@ ipcMain.on('play', async (evt, args) => {
         exclusive:false
     },(err)=>{
         address = server.address();
-        createWindow('http://'+address.address+':'+address.port+'/',{title:movieInfo.name,width:1200,height:parseInt(9/16*1200)});
+            createWindow('http://' + address.address + ':' + address.port + '/', { title: movieInfo.name, width: 1200, height: parseInt(9 / 16 * 1200), setAlwaysOnTop:true});
     });
 });
 
