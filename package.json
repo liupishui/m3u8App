@@ -1,6 +1,6 @@
 {
   "name": "m3u8app",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "m3u8Downloader",
   "main": "index.js",
   "scripts": {

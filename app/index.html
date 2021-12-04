@@ -24,6 +24,16 @@
             os: nodeRequire('os'),
             net: nodeRequire('net')
         }
+        const got = nodeRequire('got');
+        let gotRet = async function(url){
+            try{
+                let data = await got(url,{timeout:3*1000,retry:5});
+                return data.body
+            }catch(e){
+                return e;
+            }
+        }
+        Y.got = gotRet;
     </script>
     <style type="text/css">
         html,body{
@@ -423,6 +433,66 @@
                     };
                 }
             })
+            Y.api = {
+                    addDownloadItem:function(movieInfo){
+                        let movieInfoDefault = {
+                            name: '',
+                            m3u8Address: '',
+                            downloadPath: '',
+                            progress: '0%',
+                            over: 0,
+                            total: 0,
+                            time: new Date().toLocaleString('chinese', { hour12: false }),
+                            isConvert:0,
+                            isConverting:false,
+                            autoDownLoad:false
+                        }
+                        var movieInfo = {...movieInfoDefault,...movieInfo};
+                        if (movieInfo.name == '') {
+                            layer.msg('请输入电影名字');
+                            return;
+                        }
+                        if (movieInfo.m3u8Address == '') {
+                            layer.msg('请输入m3u8文件地址');
+                            return;
+                        }
+                        if (movieInfo.downloadPath == '') {
+                            layer.msg('请输入下载目录');
+                            return;
+                        }
+                        let hasDownloadArray = _.filter(appM3u8.$data.list, { m3u8Address: movieInfo.m3u8Address });
+                        if(hasDownloadArray.length>0){
+                            layer.msg(hasDownloadArray[0].name+':'+ hasDownloadArray[0].m3u8Address+' 已经在下载列表中，请勿重复下载');
+                            return;
+                        };
+                        appM3u8.$data.list.unshift(movieInfo);
+                        //写入数据库
+                        sqliteDB.movieInsert(movieInfo);
+                        if(movieInfo.autoDownLoad){ //开启下载
+                            Y.electron.ipcRenderer.send('downloadInfo',JSON.stringify({name:movieInfo.name, m3u8Url: movieInfo.m3u8Address, destPath:movieInfo.downloadPath}));
+                        }
+                    }
+                }
+            console.log('Y:',Y);
+            console.log('单个添加示例：\n',`Y.api.addDownloadItem({
+                        name: '电影名字',
+                        m3u8Address: 'http://xxx.com/fdsafa.m3u8',
+                        downloadPath: 'E:\\电影\\狂神魔尊',
+            })`);
+            console.log('批量添加示例：\n',`Y.got('http://www.kudian20.com/index.php/vod/detail/id/11462.html').then(data=>{
+                    //获取全部视频资源地址
+                    let movies = $(data).find('a[href*=m3u8]');
+                    movies.each((key,movieCurr)=>{
+                        //将视频资源添加进列表
+                        Y.api.addDownloadItem({
+                            name:'狂神魔尊_'+$(movieCurr).attr('title'),
+                            m3u8Address:$(movieCurr).attr('href'),
+                            downloadPath:'E:/电影/狂神魔尊',
+                            autoDownLoad:false //添加完成后是否自动开启下载，默认不开启
+                        })
+                    })
+                    alert('添加成功');
+                })`);
     </script>
 </body>
 

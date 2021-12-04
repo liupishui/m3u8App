@@ -59,7 +59,7 @@ app.allowRendererProcessReuse = false;
 //设置开机启动结束
 function loadMainProgram() {
     //创建窗口
-    createWindow(__dirname + `/app/index.html`, { easyClose:false });
+    createWindow(__dirname + `/app/index.html`, { easyClose:false, openDevTools:true });
     //createWindow(`http://192.168.1.200:5698/index.html`);
     //createWindow(`http://a.zbjiaheng.cn/caiji/default.aspx`);
 }
@@ -76,6 +76,7 @@ function createWindow(URL,config) {
         height:585,
         easyClose:true,// 默认点击窗口右上角的按钮可以关闭
         setAlwaysOnTop:false,//默认不置顶
+        openDevTools:false,//是否启用调试工具
     }
     var config = {...defaultConfig,...config}
     let newWin = new BrowserWindow({
@@ -144,7 +145,9 @@ function createWindow(URL,config) {
         newWin.isVisible() ? newWin.setSkipTaskbar(false) : newWin.setSkipTaskbar(true);
     })
     newWin.loadURL(URL);
-    // newWin.webContents.openDevTools();
+    if(config.openDevTools){
+        newWin.webContents.openDevTools();
+    }
     windowsAll.push(newWin);
 }
 
@@ -287,10 +290,11 @@ ipcMain.on('play', async (evt, args) => {
                 res.writeHead(200, { "Content-Type": "video/mp2t" });
                 let tsPathCurr = serverPathRoot + '/' + req.url;
                 let rstData = '';
-                //如果文件不存在，则看下一个文件是否存在，如果存在则返回，如果不存在则等待。
+                //如果文件不存在或者大小为0字节，则看下一个文件是否存在，如果存在则返回，如果不存在则等待。
                 let hasNext = false;
+                //console.log((fs.existsSync(tsPathCurr)&&fs.statSync(tsPathCurr).size===0))
                 try{
-                    if(!fs.existsSync(tsPathCurr)){
+                    if((fs.existsSync(tsPathCurr)&&fs.statSync(tsPathCurr).size===0)||!fs.existsSync(tsPathCurr)){
                         if(fs.existsSync(DataM3u8.segments[DataM3u8.segments.findIndex(function(val){return val.uri.indexOf(req.url)!==-1;})+1].uri)){
                             hasNext = true;
                             res.write(fs.readFileSync(DataM3u8.segments[DataM3u8.segments.findIndex(function(val){return val.uri.indexOf(req.url)!==-1;})+1].uri));
