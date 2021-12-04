@@ -115,7 +115,7 @@
             font-weight: bold;
         }
         #app .list_download .item_bd_l{
-            max-width: 510px;
+            max-width: 485px;
             overflow: hidden;
         }
         #app .list_download .item_bd_l .address{
@@ -187,7 +187,7 @@
                                     <div class="progress-inner" :style="{width:item.progress}"></div>
                                 </div>
                                 <div class="number">
-                                    {{parseInt(item.over)}}/{{parseInt(item.total)}}
+                                    {{item.error&&parseInt(item.error)}}/{{parseInt(item.over)}}/{{parseInt(item.total)}}
                                 </div>
                             </div>
                         </div>
@@ -247,10 +247,24 @@
                 },
                 delItem:function(item){
                     //从数据库里删除
-                    if(confirm('确定要删除吗？')){
+                    let rst = confirm('确定要删除吗？',['删除文件及任务','仅删除任务']);
+                    if(rst==1){
+                        sqliteDB.deleteMovieItem(item);
+                        let rst = this.list.splice(_.findIndex(this.list, { m3u8Address: item.m3u8Address }), 1);
+                        let path = rst[0].downloadPath+'/'+rst[0].name+'/';
+                        files = Y.fs.readdirSync(path);
+                        //删除Ts文件
+                        files.forEach(function(file,index){
+                            var curPath = path + "/" + file;
+                            if(curPath.indexOf('.ts')!==-1){
+                                Y.fs.unlinkSync(curPath);
+                            }
+                        });
+                    }
+                    if(rst==2){
                         sqliteDB.deleteMovieItem(item);
                         this.list.splice(_.findIndex(this.list, { m3u8Address: item.m3u8Address }), 1);
-                    }
+                    }                
                 },
                 convertItem:function(item){
                     //格式转换
@@ -332,12 +346,63 @@
             },
         }
         let appM3u8 = Vue.createApp(m3u8App).mount('#app');
+        Y.api = {
+                    addDownloadItem:function(movieInfo){
+                        let movieInfoDefault = {
+                            name: '',
+                            m3u8Address: '',
+                            downloadPath: '',
+                            progress: '0%',
+                            over: 0,
+                            total: 0,
+                            time: new Date().toLocaleString('chinese', { hour12: false }),
+                            isConvert:0,
+                            isConverting:false,
+                            autoDownLoad:false
+                        }
+                        var movieInfo = {...movieInfoDefault,...movieInfo};
+                        if (movieInfo.name == '') {
+                            layer.msg('请输入电影名字');
+                            return;
+                        }
+                        if (movieInfo.m3u8Address == '') {
+                            layer.msg('请输入m3u8文件地址');
+                            return;
+                        }
+                        if (movieInfo.downloadPath == '') {
+                            layer.msg('请输入下载目录');
+                            return;
+                        }
+                        let hasDownloadArray = _.filter(appM3u8.$data.list, { m3u8Address: movieInfo.m3u8Address });
+                        if(hasDownloadArray.length>0){
+                            layer.msg(hasDownloadArray[0].name+':'+ hasDownloadArray[0].m3u8Address+' 已经在下载列表中，请勿重复下载');
+                            return;
+                        };
+                        appM3u8.$data.list.unshift(movieInfo);
+                        //写入数据库
+                        sqliteDB.movieInsert(movieInfo);
+                        if(movieInfo.autoDownLoad){ //开启下载
+                            Y.electron.ipcRenderer.send('downloadInfo',JSON.stringify({name:movieInfo.name, m3u8Url: movieInfo.m3u8Address, destPath:movieInfo.downloadPath}));
+                        }
+                    },
+                    redownload:function(item){
+                        //重新下载
+                        let m3u8LocalPath = item.downloadPath + '/' + item.name + '/index.m3u8';
+                        if(Y.fs.existsSync(m3u8LocalPath)){
+                            Y.electron.ipcRenderer.send('downloadInfo', JSON.stringify({ name: item.name, m3u8Url: m3u8LocalPath, destPath: item.downloadPath }));
+                        }else{
+                            Y.electron.ipcRenderer.send('downloadInfo', JSON.stringify({ name: item.name, m3u8Url: item.m3u8Address, destPath: item.downloadPath }));
+                        }
+                    }
+
+                }
+
         //Y.electron.ipcRenderer.send('downloadInfo',JSON.stringify({m3u8Url: 'https://v4.cdtlas.com/20211113/20urU8bN/index.m3u8',destPath:'D:\\m3u81'}));
         window.movieInfoCurr = {};
         movieUpdateFun = _.throttle(function () {
                 // console.log(window.movieInfoCurr);
                 sqliteDB.movieUpdate(window.movieInfoCurr);
-            }, 300);
+            }, 400);
 
         Y.electron.ipcRenderer.on('process', (event, args) => {
                 //更新下载进度
@@ -345,12 +410,19 @@
                 //D:\\m3u8/测试4/index.m3u8"
                 var movieInfo = _.filter(appM3u8.$data.list, function(item){ return item.m3u8Address == JSON.parse(args).m3u8Url || (item.downloadPath + '/' + item.name + '/index.m3u8') == JSON.parse(args).m3u8Url; });
                 if (movieInfo.length > 0) {
+                    movieInfo[0].error = receiveData.error;
                     movieInfo[0].over = receiveData.over;
                     movieInfo[0].total = receiveData.total;
                     movieInfo[0].progress = ((receiveData.over / receiveData.total) * 100).toFixed(2) + '%';
                     window.movieInfoCurr = movieInfo[0];
                     // console.log(args,movieInfo[0].over, movieInfo[0].total);
                     movieUpdateFun();
+                    if(movieInfo[0].error+movieInfo[0].over==movieInfo[0]){
+                        //如果下载结束,有失败的，则重新下载
+                        if(movieInfo[0].error){
+                            Y.api.redownload(movieInfo[0]);
+                        }
+                    }
                     if(movieInfo[0].over=== movieInfo[0].total){
                         sqliteDB.movieUpdate(movieInfo[0]);
                     }
@@ -433,46 +505,6 @@
                     };
                 }
             })
-            Y.api = {
-                    addDownloadItem:function(movieInfo){
-                        let movieInfoDefault = {
-                            name: '',
-                            m3u8Address: '',
-                            downloadPath: '',
-                            progress: '0%',
-                            over: 0,
-                            total: 0,
-                            time: new Date().toLocaleString('chinese', { hour12: false }),
-                            isConvert:0,
-                            isConverting:false,
-                            autoDownLoad:false
-                        }
-                        var movieInfo = {...movieInfoDefault,...movieInfo};
-                        if (movieInfo.name == '') {
-                            layer.msg('请输入电影名字');
-                            return;
-                        }
-                        if (movieInfo.m3u8Address == '') {
-                            layer.msg('请输入m3u8文件地址');
-                            return;
-                        }
-                        if (movieInfo.downloadPath == '') {
-                            layer.msg('请输入下载目录');
-                            return;
-                        }
-                        let hasDownloadArray = _.filter(appM3u8.$data.list, { m3u8Address: movieInfo.m3u8Address });
-                        if(hasDownloadArray.length>0){
-                            layer.msg(hasDownloadArray[0].name+':'+ hasDownloadArray[0].m3u8Address+' 已经在下载列表中，请勿重复下载');
-                            return;
-                        };
-                        appM3u8.$data.list.unshift(movieInfo);
-                        //写入数据库
-                        sqliteDB.movieInsert(movieInfo);
-                        if(movieInfo.autoDownLoad){ //开启下载
-                            Y.electron.ipcRenderer.send('downloadInfo',JSON.stringify({name:movieInfo.name, m3u8Url: movieInfo.m3u8Address, destPath:movieInfo.downloadPath}));
-                        }
-                    }
-                }
             console.log('Y:',Y);
             console.log('单个添加示例：\n',`Y.api.addDownloadItem({
                         name: '电影名字',

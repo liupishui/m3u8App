@@ -77,6 +77,7 @@ function createWindow(URL,config) {
         easyClose:true,// 默认点击窗口右上角的按钮可以关闭
         setAlwaysOnTop:false,//默认不置顶
         openDevTools:false,//是否启用调试工具
+        backgroundColor:'#fff',
     }
     var config = {...defaultConfig,...config}
     let newWin = new BrowserWindow({
@@ -92,7 +93,7 @@ function createWindow(URL,config) {
             webSecurity: false,
             allowRunningInsecureContent: true,
             allowRunningInsecureContent: true,
-            preload:`${__dirname}/background.js`
+            preload:`${__dirname}/background.js`,
         },
         frame: true,
         width: config.width,
@@ -100,14 +101,20 @@ function createWindow(URL,config) {
         height: config.height,
         center: true,
         movable: true,
-        show: true,
-        backgroundColor: '#f2f2f2',
+        show: false,//默认不显示
+        backgroundColor: config.backgroundColor,
         icon: __dirname + '/app/img/icon.png'
     })
     newWin.setMenu(null);
-    newWin.webContents.on('did-finish-load', function () {
-        newWin.show();
-    });
+    // newWin.webContents.once('did-finish-load', function () {
+    //     newWin.show();
+    // });    
+    // newWin.webContents.once('dom-ready', function () {
+    //     newWin.show();
+    // });
+    newWin.once('ready-to-show', () => {
+        newWin.show()
+      })
     let tray = new Tray(path.join(__dirname, '/app/img/icon.ico'));
     if(config.easyClose){
         newWin.on('closed', () => {
@@ -318,7 +325,7 @@ ipcMain.on('play', async (evt, args) => {
         exclusive:false
     },(err)=>{
         address = server.address();
-            createWindow('http://' + address.address + ':' + address.port + '/', { title: movieInfo.name, width: 1200, height: parseInt(9 / 16 * 1200), setAlwaysOnTop:true});
+            createWindow('http://' + address.address + ':' + address.port + '/', { title: movieInfo.name, width: 1200, height: parseInt(9 / 16 * 1200), setAlwaysOnTop:true,backgroundColor:'#000'});
     });
 });
 
