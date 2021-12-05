@@ -6,18 +6,20 @@ process.on('message', function(msg){
     let downloadNum = 0;
     let errNum = 0;
     m3u8Utils.downloadM3u8(msg.m3u8Url, msg.destPath+'/'+msg.name+'/', function (mediaData, TsInfo, pathTarget, segmentsOrder, parseM3u8RstSegmentsOrg, TsInfoKeyMethod, cryptoKey, cryptoIv) {
-        if(mediaData!=false){
-            downloadNum++;
+        let errorCurr = {};
+        if(mediaData.error){
+            errNum++;
             // if(downloadNum<10){
             //     console.log('downloadNum:'+downloadNum);
             // }    
             // var str_next = '░', str_over ='█' ,total = 80;
             // var str_over_length = parseInt(downloadNum / parseM3u8RstSegmentsOrg.length * 80);
             // log((downloadNum / parseM3u8RstSegmentsOrg.length * 100).toFixed(2)+'%' + str_over.repeat(str_over_length) + str_next.repeat(80 - str_over_length) + downloadNum + '/' + parseM3u8RstSegmentsOrg.length);
+            errorCurr = mediaData.error;
         }else{
-            errNum++;
+            downloadNum++;
         }
-        process.send({error:errNum, over: downloadNum, total: parseM3u8RstSegmentsOrg.length, m3u8Url: msg.m3u8Url });
+        process.send({error:errNum, errorInfo:errorCurr, over: downloadNum, total: parseM3u8RstSegmentsOrg.length, m3u8Url: msg.m3u8Url });
         return mediaData;
     })
     

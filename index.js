@@ -190,6 +190,11 @@ ipcMain.on('downloadInfo', async (evt, args) => {
     let child = fork(`${__dirname}/child.js`);
     child.on('message', function (msg) {
         try{
+            if(msg.errorInfo.code){
+                if(msg.errorInfo.code == 'ENOSPC'){
+                    electron.dialog.showErrorBox('磁盘空间不足,请检查磁盘!');
+                }
+            }
             windowsAll[0].send('process', JSON.stringify(msg));
             // if(msg.over<5){
             //     console.log(msg)
