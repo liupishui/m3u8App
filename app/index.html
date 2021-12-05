@@ -252,14 +252,16 @@
                         sqliteDB.deleteMovieItem(item);
                         let rst = this.list.splice(_.findIndex(this.list, { m3u8Address: item.m3u8Address }), 1);
                         let path = rst[0].downloadPath+'/'+rst[0].name+'/';
-                        files = Y.fs.readdirSync(path);
-                        //删除Ts文件
-                        files.forEach(function(file,index){
-                            var curPath = path + "/" + file;
-                            if(curPath.indexOf('.ts')!==-1){
-                                Y.fs.unlinkSync(curPath);
-                            }
-                        });
+                        if(Y.fs.existsSync(path)){
+                            files = Y.fs.readdirSync(path);
+                            //删除Ts文件
+                            files.forEach(function(file,index){
+                                var curPath = path + "/" + file;
+                                if(curPath.indexOf('.ts')!==-1){
+                                    Y.fs.unlinkSync(curPath);
+                                }
+                            });
+                        }
                     }
                     if(rst==2){
                         sqliteDB.deleteMovieItem(item);
@@ -422,7 +424,7 @@
                         if(movieInfo[0].error){
                             let needRetry = true;
                             if(movieInfo[0].retry && movieInfo[0].retry>5 && movieInfo[0].retry<11){ //重新下载5次,最多不超过10次
-                                if(movieInfo[0].over/moveInfo[0].total>0.99){
+                                if(movieInfo[0].over/movieInfo[0].total>0.99){
                                     needRetry = false;
                                 }
                             }

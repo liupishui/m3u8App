@@ -194,7 +194,7 @@ ipcMain.on('downloadInfo', async (evt, args) => {
             // if(msg.over<5){
             //     console.log(msg)
             // }
-            if (msg.over == msg.total) {
+            if (msg.over + msg.error == msg.total) {
                 process.kill(child.pid);
             }
         }catch(e){
