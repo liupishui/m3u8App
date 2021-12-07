@@ -78,6 +78,8 @@ function createWindow(URL,config) {
         setAlwaysOnTop:false,//默认不置顶
         openDevTools:false,//是否启用调试工具
         backgroundColor:'#fff',
+        preload:`${__dirname}/background.js`,
+        isNeverShow:false,//永远不显示窗口
     }
     var config = {...defaultConfig,...config}
     let newWin = new BrowserWindow({
@@ -93,7 +95,7 @@ function createWindow(URL,config) {
             webSecurity: false,
             allowRunningInsecureContent: true,
             allowRunningInsecureContent: true,
-            preload:`${__dirname}/background.js`,
+            preload:config.preload,
         },
         frame: true,
         width: config.width,
@@ -112,9 +114,11 @@ function createWindow(URL,config) {
     // newWin.webContents.once('dom-ready', function () {
     //     newWin.show();
     // });
-    newWin.once('ready-to-show', () => {
-        newWin.show()
-      })
+    if(!config.isNeverShow){
+        newWin.once('ready-to-show', () => {
+            newWin.show()
+        })
+    }
     let tray = new Tray(path.join(__dirname, '/app/img/icon.ico'));
     if(config.easyClose){
         newWin.on('closed', () => {
@@ -156,6 +160,7 @@ function createWindow(URL,config) {
         newWin.webContents.openDevTools();
     }
     windowsAll.push(newWin);
+    return newWin;
 }
 
 //如果软件已经启动，则直接显示已经启动的软件
@@ -334,4 +339,32 @@ ipcMain.on('play', async (evt, args) => {
     });
 });
 
+//http页面请求代理
+ipcMain.on('getPageContent',async(event,args)=>{
+   let win = createWindow(args,{preload:`${__dirname}/background_getPageContent.js`,openDevTools:false, isNeverShow:true});
+   win.webContents.once('did-fail-load',function(err){
+        event.sender.send('getPageContentRst',JSON.stringify({isErr:true,url:args,data:''}));
+        try{
+            win && win.close && win.close();
+        }catch(e){
+            
+        }
+    })
+   win.webContents.once('crashed',function(err){
+        event.sender.send('getPageContentRst',JSON.stringify({isErr:true,url:args,data:''}));
+        try{
+            win && win.close && win.close();
+        }catch(e){
+            
+        }
+    })
+    ipcMain.on('getPageContentEnd',(eventInner,argsInner)=>{
+        event.sender.send('getPageContentRst',JSON.stringify({isErr:false,url:args,data:argsInner}));
+        try{
+            win && win.close && win.close();
+        }catch(e){
+
+        }
+    })
+})
 
