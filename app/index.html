@@ -515,42 +515,44 @@
                         // isConverting:false
                 //文件夹内是否有.m3u8文件//
                 //console.log(e.originalEvent.dataTransfer.files[0]);
-                if(Y.fs.statSync(e.originalEvent.dataTransfer.files[0].path).isDirectory()){
-                    let files = Y.fs.readdirSync(e.originalEvent.dataTransfer.files[0].path);
-                    let m3u8FileArray = _.filter(files,function(val){
-                            return val.indexOf('index.m3u8')!==-1;
-                        });
-                        if(m3u8FileArray.length>0){
-                            let movieInfo = {
-                                name: Y.path.basename(e.originalEvent.dataTransfer.files[0].path),
-                                m3u8Address: e.originalEvent.dataTransfer.files[0].path+'/index.m3u8',
-                                progress: '0%',
-                                downloadPath: Y.path.dirname(e.originalEvent.dataTransfer.files[0].path),
-                                over:0,
-                                total:0,
-                                time:new Date().toLocaleDateString('chinese',{hour12:false}),
-                                isConvert:0,
-                                isConverting:0
-                            }
-                            let overMovie = _.filter(appM3u8.$data.list, { m3u8Address: e.originalEvent.dataTransfer.files[0].path + '/index.m3u8' });
-                            if(overMovie.length>0){//如果已经存在勿重复添加
-                                layer.msg(overMovie[0].name + ':' + overMovie[0].m3u8Address + ' 已经在下载列表中，请勿重复下载');
+                for(let i=0;i<e.originalEvent.dataTransfer.files.length;i++){
+                    if(Y.fs.statSync(e.originalEvent.dataTransfer.files[i].path).isDirectory()){
+                        let files = Y.fs.readdirSync(e.originalEvent.dataTransfer.files[i].path);
+                        let m3u8FileArray = _.filter(files,function(val){
+                                return val.indexOf('index.m3u8')!==-1;
+                            });
+                            if(m3u8FileArray.length>0){
+                                let movieInfo = {
+                                    name: Y.path.basename(e.originalEvent.dataTransfer.files[i].path),
+                                    m3u8Address: e.originalEvent.dataTransfer.files[i].path+'/index.m3u8',
+                                    progress: '0%',
+                                    downloadPath: Y.path.dirname(e.originalEvent.dataTransfer.files[i].path),
+                                    over:0,
+                                    total:0,
+                                    time:new Date().toLocaleDateString('chinese',{hour12:false}),
+                                    isConvert:0,
+                                    isConverting:0
+                                }
+                                let overMovie = _.filter(appM3u8.$data.list, { m3u8Address: e.originalEvent.dataTransfer.files[i].path + '/index.m3u8' });
+                                if(overMovie.length>0){//如果已经存在勿重复添加
+                                    layer.msg(overMovie[0].name + ':' + overMovie[0].m3u8Address + ' 已经在下载列表中，请勿重复下载');
+                                }else{
+                                    sqliteDB.movieInsert(movieInfo);
+                                    appM3u8.$data.list.unshift(movieInfo);
+                                }
                             }else{
-                                sqliteDB.movieInsert(movieInfo);
-                                appM3u8.$data.list.unshift(movieInfo);
+                                layer.msg('文件夹内没有.m3u8文件');
                             }
-                        }else{
-                            layer.msg('文件夹内没有.m3u8文件');
-                        }
-                }else{
-                    if(Y.path.basename(e.originalEvent.dataTransfer.files[0].path).indexOf('.m3u8')!==-1){
-                        appM3u8.$data.addM3u8Address = e.originalEvent.dataTransfer.files[0].path;
-                        layer.msg('请继续输入电影名字和选择下载路径',function(){
-                            $("[placeholder=请输入电影名字]").focus();
-                        });
                     }else{
-                        layer.msg('请拖入正确的m3u8文件');
-                    };
+                        if(Y.path.basename(e.originalEvent.dataTransfer.files[i].path).indexOf('.m3u8')!==-1){
+                            appM3u8.$data.addM3u8Address = e.originalEvent.dataTransfer.files[i].path;
+                            layer.msg('请继续输入电影名字和选择下载路径',function(){
+                                $("[placeholder=请输入电影名字]").focus();
+                            });
+                        }else{
+                            layer.msg('请拖入正确的m3u8文件');
+                        };
+                    }
                 }
             })
             console.log('Y:',Y);
