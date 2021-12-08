@@ -41,6 +41,15 @@
             margin: 0;
             overflow: hidden;
         }
+        ::-webkit-scrollbar{
+            width: 5px;
+        }
+        ::-webkit-scrollbar-track{
+            background: #2b2b2b;
+        }
+        ::-webkit-scrollbar-thumb{
+            background: #ccc;
+        }
         button{
             cursor: pointer;
         }
@@ -61,54 +70,60 @@
             align-items: center;
             justify-content: center;
             flex-flow: column;
+            box-shadow: 0 -1px 6px rgba(0, 0, 0, .2);
         }
         #app .box_download .hd{
             font-size: 26px;
         }
         #app .box_download .bd{
-            padding: 20px 0 10px;
+            padding: 10px 0 6px;
             display: flex;
             justify-content: flex-start;
+            flex-flow: row wrap;
         }
         #app .box_download .bd .item{
-            padding: 5px;
-        }
-        #app .box_download .bd .item .label{
-            width: 150px;
-            text-align: right;
-            display: inline-block;
-            padding-right: 12px;
+            padding: 1px 4px;
         }
         #app .box_download .bd .item .form-control{
             border: 1px solid #ccc;
-            border-radius: 4px;
+            border-radius: 1px;
             height: 18px;
             padding: 4px;
+            width: 249px;
         }
         #app .list_download{
             flex: 1;
             overflow: auto;
-            padding: 0 20px;
+            padding: 0;
         }
         #app .list_download .item{
             display: flex;
             flex-flow: column;
-            padding: 6px 10px;
-            border-top: 1px solid #ccc;
+            padding: 6px 5px;
+            border-top: 1px solid #f2f2f2;
+        }
+        #app .list_download .item:hover{
+            background: #f2f2f2;
         }
         #app .list_download .progress{
             display: flex;
             align-items: center;
         }
         #app .list_download .progress-wp{
-            width: 435px;
+            flex: 1;
             height: 12px;
             background-color: slategray;
             margin-right: 10px;
+            position: relative;
+        }
+        #app .list_download .number{
+            width: 126px;
+            text-align: right;
         }
         #app .list_download .progress-inner{
             width: 0;
-            height: 12px;
+            position: absolute;
+            height: 100%;
             background-color:#de0000;
         }
         #app .list_download .item_hd{
@@ -116,19 +131,27 @@
             font-weight: bold;
         }
         #app .list_download .item_bd_l{
-            max-width: 485px;
+            flex:1;
             overflow: hidden;
         }
+        #app .list_download .item_bd_r{
+            display: flex;
+            flex-flow: row nowrap;
+            justify-content: flex-end;
+            align-items: center;
+        }
         #app .list_download .item_bd_l .address{
-            width: 510px;
+            width: 100%;
             white-space: nowrap;
             text-overflow: ellipsis;
             overflow: hidden;
+            color: #999;
         }
         #app .list_download .item_bd{
             display: flex;
+            flex-flow: column;
             justify-content: space-between;
-            align-items: center;
+            align-items: stretch;
         }
         #app .list_download .item_ft{
             display: flex;
@@ -137,12 +160,24 @@
         }
         .tip{
             box-shadow: 0 0 1px #ccc;
-            line-height: 2.4;
-            text-indent: 2em;
+            line-height: 1.5;
+            padding: 6px 6px;
             color: #de0000;
             background: #000;
             font-size: 12px;
             letter-spacing: 1px;
+            text-align: center;
+        }
+        @media screen and (max-width:600px){
+            #app .list_download .item_bd_l .address,#app .list_download .progress .number, #app .list_download .item_ft{
+                display: none;
+            }
+            #app .list_download .progress{
+                padding: 5px 0;
+            }
+            #app .list_download .progress-wp{
+                height: 5px;
+            }
         }
         [v-cloak]{
             display: none
@@ -164,7 +199,7 @@
                     <input type="text" class="form-control" v-model="addName" placeholder="请输入电影名字">
                 </div>
                 <div class="item">
-                    <input type="text" class="form-control" v-model="addM3u8Address" style="width: 249px;" placeholder="请输入m3u8地址或将m3u8文件拖拽到此">
+                    <input type="text" class="form-control" v-model="addM3u8Address" placeholder="请输入m3u8地址或将m3u8文件拖拽到此">
                 </div>
                 <div class="item">
                     <input type="text" readonly v-model="addDownloadPath" class="form-control" @click="selectDownloadPath" placeholder="选择下载目录">

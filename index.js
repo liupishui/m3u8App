@@ -59,7 +59,7 @@ app.allowRendererProcessReuse = false;
 //设置开机启动结束
 function loadMainProgram() {
     //创建窗口
-    createWindow(__dirname + `/app/index.html`, { easyClose:false, openDevTools:true });
+    createWindow(__dirname + `/app/index.html`, {width:296, easyClose:false, openDevTools:true });
     //createWindow(`http://192.168.1.200:5698/index.html`);
     //createWindow(`http://a.zbjiaheng.cn/caiji/default.aspx`);
 }
@@ -335,7 +335,7 @@ ipcMain.on('play', async (evt, args) => {
         exclusive:false
     },(err)=>{
         address = server.address();
-            createWindow('http://' + address.address + ':' + address.port + '/', { title: movieInfo.name, width: 1200, height: parseInt(9 / 16 * 1200), setAlwaysOnTop:true,backgroundColor:'#000'});
+            createWindow('http://' + address.address + ':' + address.port + '/', { title: movieInfo.name, width: 860, height: parseInt(9 / 16 * 860), setAlwaysOnTop:true,backgroundColor:'#000'});
     });
 });
 
