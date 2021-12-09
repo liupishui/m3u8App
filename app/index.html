@@ -515,6 +515,9 @@
                         // isConverting:false
                 //文件夹内是否有.m3u8文件//
                 //console.log(e.originalEvent.dataTransfer.files[0]);
+                e.originalEvent.dataTransfer.files.sort(function (param1, param2) {
+                    return param1.path.localeCompare(param2.path, "zh");
+                });
                 for(let i=0;i<e.originalEvent.dataTransfer.files.length;i++){
                     if(Y.fs.statSync(e.originalEvent.dataTransfer.files[i].path).isDirectory()){
                         let files = Y.fs.readdirSync(e.originalEvent.dataTransfer.files[i].path);
