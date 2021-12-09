@@ -40,6 +40,7 @@
         html,body{
             margin: 0;
             overflow: hidden;
+            transform: translate3d(0,0,0);
         }
         ::-webkit-scrollbar{
             width: 5px;
@@ -193,7 +194,9 @@
         style="width: 100%;height:100%;position: relative;" allowpopups plugins id="360kan"></webview> -->
     <div id="app">
         <div class="box_download">
-            <div class="hd">m3u8下载</div>
+            <div class="hd">
+                <button @click="clearlist" style="position:absolute;right:0;top: 10px;">清空播放列表</button>m3u8下载
+            </div>
             <div class="bd">
                 <div class="item">
                     <input type="text" class="form-control" v-model="addName" placeholder="请输入电影名字">
@@ -277,6 +280,12 @@
             mounted() {
             },
             methods: {
+                clearlist:function(){
+                    if(confirm('确定要删除吗?')){
+                        this.$data.list = [];
+                        sqliteDB.exec('delete from list');
+                    }
+                },
                 play:function(item){
                     //播放视频
                     Y.electron.ipcRenderer.send('play', JSON.stringify(item));
@@ -515,28 +524,45 @@
                         // isConverting:false
                 //文件夹内是否有.m3u8文件//
                 //console.log(e.originalEvent.dataTransfer.files[0]);
-                e.originalEvent.dataTransfer.files.sort(function (param1, param2) {
-                    return param1.path.localeCompare(param2.path, "zh");
+                let filesSelect = [];
+                for(let i=0;i< e.originalEvent.dataTransfer.files.length;i++){
+                    filesSelect.push(e.originalEvent.dataTransfer.files[i]);
+                }
+                filesSelect.sort(function (param1, param2) {
+                    var num1 = '', num2 = '';
+                    if (param1.name.match(/\d+/)) {
+                        num1 = param1.name.match(/\d+/)[0] * 1
+                    }
+                    if (param2.name.match(/\d+/)) {
+                        num2 = param2.name.match(/\d+/)[0] * 1
+                    }
+                    let rst = 0;
+                    if(num1!='' && num2!=''){
+                        rst = num2 - num1;
+                    }else{
+                        rst = param1.name.localeCompare(param2.name, "zh");
+                    }
+                    return rst;
                 });
-                for(let i=0;i<e.originalEvent.dataTransfer.files.length;i++){
-                    if(Y.fs.statSync(e.originalEvent.dataTransfer.files[i].path).isDirectory()){
-                        let files = Y.fs.readdirSync(e.originalEvent.dataTransfer.files[i].path);
+                for(let i=0;i< filesSelect.length;i++){
+                    if(Y.fs.statSync(filesSelect[i].path).isDirectory()){
+                        let files = Y.fs.readdirSync(filesSelect[i].path);
                         let m3u8FileArray = _.filter(files,function(val){
                                 return val.indexOf('index.m3u8')!==-1;
                             });
                             if(m3u8FileArray.length>0){
                                 let movieInfo = {
-                                    name: Y.path.basename(e.originalEvent.dataTransfer.files[i].path),
-                                    m3u8Address: e.originalEvent.dataTransfer.files[i].path+'/index.m3u8',
+                                    name: Y.path.basename(filesSelect[i].path),
+                                    m3u8Address: filesSelect[i].path+'/index.m3u8',
                                     progress: '0%',
-                                    downloadPath: Y.path.dirname(e.originalEvent.dataTransfer.files[i].path),
+                                    downloadPath: Y.path.dirname(filesSelect[i].path),
                                     over:0,
                                     total:0,
                                     time:new Date().toLocaleDateString('chinese',{hour12:false}),
                                     isConvert:0,
                                     isConverting:0
                                 }
-                                let overMovie = _.filter(appM3u8.$data.list, { m3u8Address: e.originalEvent.dataTransfer.files[i].path + '/index.m3u8' });
+                                let overMovie = _.filter(appM3u8.$data.list, { m3u8Address: filesSelect[i].path + '/index.m3u8' });
                                 if(overMovie.length>0){//如果已经存在勿重复添加
                                     layer.msg(overMovie[0].name + ':' + overMovie[0].m3u8Address + ' 已经在下载列表中，请勿重复下载');
                                 }else{
@@ -547,8 +573,8 @@
                                 layer.msg('文件夹内没有.m3u8文件');
                             }
                     }else{
-                        if(Y.path.basename(e.originalEvent.dataTransfer.files[i].path).indexOf('.m3u8')!==-1){
-                            appM3u8.$data.addM3u8Address = e.originalEvent.dataTransfer.files[i].path;
+                        if(Y.path.basename(filesSelect[i].path).indexOf('.m3u8')!==-1){
+                            appM3u8.$data.addM3u8Address = filesSelect[i].path;
                             layer.msg('请继续输入电影名字和选择下载路径',function(){
                                 $("[placeholder=请输入电影名字]").focus();
                             });
