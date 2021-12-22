@@ -26,7 +26,7 @@
     },
     "win": {
       "icon": "app/img/icon.ico",
-      "requestedExecutionLevel": "highestAvailable"
+      "requestedExecutionLevel": "requireAdministrator"
     }
   },
   "dependencies": {
