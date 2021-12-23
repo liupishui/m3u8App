@@ -1,14 +1,14 @@
 let Database = nodeRequire('better-sqlite3');
 let fs = nodeRequire('fs');
-let electron = nodeRequire('electron');
+let electronRemote = nodeRequire('@electron/remote');
 let path = nodeRequire('path');
 
 // 建议不要将数据放在exe文件夹内，防止升级时数据被删除.
-// const DB_PATH = path.dirname(electron.remote.app.getPath('exe')) + '/data/';
+// const DB_PATH = path.dirname(electronRemote.app.getPath('exe')) + '/data/';
 
 var crypto = nodeRequire('crypto');
 var md5 = crypto.createHash("md5");
-md5.update(path.dirname(electron.remote.app.getPath('exe')));
+md5.update(path.dirname(electronRemote.app.getPath('exe')));
 var str=md5.digest('hex');
 const DB_PATH = nodeRequire('os').homedir() + '/'+str+'/';
 

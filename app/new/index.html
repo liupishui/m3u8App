@@ -480,8 +480,8 @@
     <script src="js/md5.js"></script>
     <script type="text/javascript">       
         //如果软件已经启动，则直接显示已经启动的软件
-        Y.electron.remote.app.on('second-instance',(event,argv,workingDirectory)=>{
-            let currentWindow = Y.electron.remote.getCurrentWindow();
+        Y.electronRemote.app.on('second-instance',(event,argv,workingDirectory)=>{
+            let currentWindow = Y.electronRemote.getCurrentWindow();
             if(!currentWindow.isVisible()){
                 currentWindow.show();
                 currentWindow.focus();
@@ -491,13 +491,13 @@
                 currentWindow.focus();
             }
         })
-        const gotTheLock = Y.electron.remote.app.requestSingleInstanceLock();
+        const gotTheLock = Y.electronRemote.app.requestSingleInstanceLock();
         if (!gotTheLock) {
-            Y.electron.remote.app && Y.electron.remote.app.exit();
-            Y.electron.remote.app.quit && Y.electron.remote.app.quit();
-            // if(Y.electron.remote.dialog.showMessageBoxSync({type:'warning',buttons:['确定'],title:'提示',message:'软件已经在运行，请从屏幕右下角托盘启动!'})==0){
-            //     // Y.electron.remote.app && Y.electron.remote.app.exit();
-            //     // Y.electron.remote.app.quit && Y.electron.remote.app.quit();
+            Y.electronRemote.app && Y.electronRemote.app.exit();
+            Y.electronRemote.app.quit && Y.electronRemote.app.quit();
+            // if(Y.electronRemote.dialog.showMessageBoxSync({type:'warning',buttons:['确定'],title:'提示',message:'软件已经在运行，请从屏幕右下角托盘启动!'})==0){
+            //     // Y.electronRemote.app && Y.electronRemote.app.exit();
+            //     // Y.electronRemote.app.quit && Y.electronRemote.app.quit();
             // };
         }
         //如果软件已经启动，则直接显示已经启动的软件

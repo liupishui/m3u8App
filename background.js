@@ -8,7 +8,7 @@ window.alert = function (message) {
         detail: message,
         message: ''
     }
-    Y.electron.remote.dialog.showMessageBoxSync(null, options)
+    Y.electronRemote.dialog.showMessageBoxSync(null, options)
 }
 window.confirm = function (message,buttons) {
     var buttonDefault = ['取消'];
@@ -16,7 +16,7 @@ window.confirm = function (message,buttons) {
     if(buttons){
         buttonsRst = [...buttonDefault,...buttons];
     }
-    const buttonIdx = Y.electron.remote.dialog.showMessageBoxSync(null, {
+    const buttonIdx = Y.electronRemote.dialog.showMessageBoxSync(null, {
         type: 'question',
         buttons: buttonsRst,
         defaultId: 1,

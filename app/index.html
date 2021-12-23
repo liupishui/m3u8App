@@ -23,7 +23,8 @@
             path: nodeRequire('path'),
             os: nodeRequire('os'),
             net: nodeRequire('net'),
-            m3u8utils:nodeRequire('m3u8utils')
+            m3u8utils:nodeRequire('m3u8utils'),
+            electronRemote:nodeRequire('@electron/remote')
         }
         const got = nodeRequire('got');
         let gotRet = async function(url){
@@ -320,7 +321,7 @@
                         layer.msg('请下载完后进行转换!');
                     }else if(item.isConvert!=0 && item.isConvert!=null){
                         layer.msg('已经转换过!');
-                        Y.electron.remote.shell.showItemInFolder(item.downloadPath+'\\'+item.name+'\\'+item.name+'.mp4');
+                        Y.electronRemote.shell.showItemInFolder(item.downloadPath+'\\'+item.name+'\\'+item.name+'.mp4');
                     } else if (item.isConverting!=true){
                         item.isConverting = true;
                         Y.electron.ipcRenderer.send('convertInfo', JSON.stringify({ name: item.name, m3u8Url: item.m3u8Address, destPath: item.downloadPath }));
@@ -382,7 +383,7 @@
                 },
                 selectDownloadPath:function(){
                     let that = this;
-                    Y.electron.remote.dialog.showOpenDialog('',{properties :['openDirectory']}).then(result => {
+                    Y.electronRemote.dialog.showOpenDialog('',{properties :['openDirectory']}).then(result => {
                         if(!result.canceled){
                             that.addDownloadPath = result.filePaths[0];
                         }
@@ -490,7 +491,7 @@
                 var receiveData = JSON.parse(args);
                 var movieInfo = _.filter(appM3u8.$data.list, { m3u8Address: JSON.parse(args).m3u8Url });
                 if (movieInfo.length > 0) {
-                    Y.electron.remote.shell.showItemInFolder(movieInfo[0].downloadPath + '\\' + movieInfo[0].name + '\\' + movieInfo[0].name + '.mp4');
+                    Y.electronRemote.shell.showItemInFolder(movieInfo[0].downloadPath + '\\' + movieInfo[0].name + '\\' + movieInfo[0].name + '.mp4');
                     movieInfo[0].isConvert = 1;
                     movieInfo[0].isConverting = 0;
                     // console.logconsole.log(movieInfo[0]);

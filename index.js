@@ -3,6 +3,7 @@ const fs = require('fs-extra')
 const path = require('path');
 const http = require('http');
 let process = require('process');
+let electronRemote = require('@electron/remote/main');
 const { resolve } = require('path');
 const { rejects } = require('assert');
 const {
@@ -12,8 +13,7 @@ const {
     Tray,
     Menu
 } = electron;
-
-
+electronRemote.initialize();
 //console.log(ocrcheckcode)
 let newWin = '';
 let tray = null;
@@ -107,6 +107,7 @@ function createWindow(URL,config) {
         backgroundColor: config.backgroundColor,
         icon: __dirname + '/app/img/icon.png'
     })
+    electronRemote.enable(newWin.webContents);
     newWin.setMenu(null);
     // newWin.webContents.once('did-finish-load', function () {
     //     newWin.show();
@@ -168,9 +169,9 @@ const gotTheLock = app.requestSingleInstanceLock();
 if (!gotTheLock) {
     app.exit && app.exit();
     app.quit && app.quit();
-    // if(Y.electron.remote.dialog.showMessageBoxSync({type:'warning',buttons:['确定'],title:'提示',message:'软件已经在运行，请从屏幕右下角托盘启动!'})==0){
-    //     // Y.electron.remote.app && Y.electron.remote.app.exit();
-    //     // Y.electron.remote.app.quit && Y.electron.remote.app.quit();
+    // if(Y.electronRemote.dialog.showMessageBoxSync({type:'warning',buttons:['确定'],title:'提示',message:'软件已经在运行，请从屏幕右下角托盘启动!'})==0){
+    //     // Y.electronRemote.app && Y.electronRemote.app.exit();
+    //     // Y.electronRemote.app.quit && Y.electronRemote.app.quit();
     // };
 } else {
     app.on('second-instance', (event, argv, workingDirectory) => {

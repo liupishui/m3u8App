@@ -624,10 +624,10 @@
             $(".connectedLog .switch_tab span").click(function () {
                 //日志切换
                 if ($(this).text().indexOf('导出数据') !== -1) {
-                    //if(Y.electron.remote.dialog.showMessageBoxSync({buttons:['确定','取消'],defaultId:0,message:'确定要导出数据？'})==0){
+                    //if(Y.electronRemote.dialog.showMessageBoxSync({buttons:['确定','取消'],defaultId:0,message:'确定要导出数据？'})==0){
                     functions.dataBaseSave(function (dir) {
                         try {
-                            Y.electron.remote.shell.openItem(dir);
+                            Y.electronRemote.shell.openItem(dir);
                         } catch (e) {
 
                         }
