@@ -18,8 +18,13 @@ electronRemote.initialize();
 let newWin = '';
 let tray = null;
 app.disableHardwareAcceleration();//解决32位系统黑屏问题
-app.on('ready', () => {
+app.whenReady().then(() => {
     loadMainProgram();
+    app.on('activate', function () {
+        // On macOS it's common to re-create a window in the app when the
+        // dock icon is clicked and there are no other windows open.
+        if (BrowserWindow.getAllWindows().length === 0) createWindow()
+      })    
 })
 
 // Quit when all windows are closed.
@@ -32,13 +37,13 @@ app.on('window-all-closed', () => {
     }
 });
 
-app.on('activate', () => {
-    // On OS X it's common to re-create a window in the app when the
-    // dock icon is clicked and there are no other windows open.
-    if (newWin == '') {
-        loadMainProgram();
-    }
-});
+// app.on('activate', () => {
+//     // On OS X it's common to re-create a window in the app when the
+//     // dock icon is clicked and there are no other windows open.
+//     if (newWin == '') {
+//         loadMainProgram();
+//     }
+// });
 //设置开机启动开始 不需要开机启动注释掉
 // const exeName = path.basename(process.execPath)
 // if (app.isPackaged) {
@@ -85,7 +90,6 @@ function createWindow(URL,config) {
     let newWin = new BrowserWindow({
         title: config.title,
         webPreferences: {
-            enableRemoteModule: true,
             contextIsolation: false,
             nodeIntegration: true,
             nodeIntegrationInSubFrames: true,
@@ -156,7 +160,11 @@ function createWindow(URL,config) {
         newWin.isVisible() ? newWin.hide() : newWin.show()
         newWin.isVisible() ? newWin.setSkipTaskbar(false) : newWin.setSkipTaskbar(true);
     })
-    newWin.loadURL(URL);
+    if(URL.indexOf('http')===0){
+        newWin.loadURL(URL);
+    }else{
+        newWin.loadFile(URL);
+    }
     if(config.openDevTools){
         newWin.webContents.openDevTools();
     }

@@ -25,6 +25,14 @@ node-gyp rebuild --target=16.0.5 --arch=x64 --target_platform=win32-x64 --dist-u
 
 ```
 
+### 如下错误此次处理
+
+CUSTOMBUILD : error : Cannot find module 'E:\node\m3u8App\node_modules\better-sqlite3\build\deps\extract.js' 
+
+```
+npm install node-gyp -g
+
+```
 
 ###  toDo
 
@@ -37,3 +45,14 @@ node-gyp rebuild --target=16.0.5 --arch=x64 --target_platform=win32-x64 --dist-u
 ###  说明
 
 electron升级
+
+
+解决abi版本不一致
+
+
+https://nodejs.org/en/download/releases/#ref-1
+
+https://www.npmjs.com/package/electron-releases
+
+npm rebuild --runtime=electron --target=<electron version> --disturl=https://atom.io/download/atom-shell --abi=76
+
