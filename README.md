@@ -56,3 +56,12 @@ https://www.npmjs.com/package/electron-releases
 
 npm rebuild --runtime=electron --target=<electron version> --disturl=https://atom.io/download/atom-shell --abi=76
 
+### 记录一个打包后，软件打开就关闭的Bug
+
+原因是将package.json里build.win.requestedExecutionLevel设置为"requireAdministrator";修改为highestAvailable	
+
+相关文档：https://newsn.net/say/electron-builder-execution-level.html
+
+### 打包教程
+
+https://www.cnblogs.com/qirui/p/8328069.html[https://www.cnblogs.com/qirui/p/8328069.html]

@@ -13,6 +13,7 @@ const {
     Tray,
     Menu
 } = electron;
+//render支持remote
 electronRemote.initialize();
 //console.log(ocrcheckcode)
 let newWin = '';
@@ -64,9 +65,13 @@ app.allowRendererProcessReuse = false;
 //设置开机启动结束
 function loadMainProgram() {
     //创建窗口
-    createWindow(__dirname + `/app/index.html`, {width:296, easyClose:false, openDevTools:true });
+    let mainWindow = createWindow(__dirname + `/app/index.html`, {width:296, easyClose:false, openDevTools:true });
     //createWindow(`http://192.168.1.200:5698/index.html`);
     //createWindow(`http://a.zbjiaheng.cn/caiji/default.aspx`);
+    
+    //APP自动升级
+    let appAutoUpate = require(__dirname + '/app/js/appAutoUpdate.js');
+    new appAutoUpate(ipcMain,mainWindow);
 }
 
 // ipcMain.on('openHistory', (evt, txt) => {

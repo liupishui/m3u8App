@@ -1,6 +1,6 @@
 {
   "name": "m3u8app",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "m3u8Downloader",
   "main": "index.js",
   "scripts": {
@@ -28,12 +28,17 @@
     },
     "win": {
       "icon": "app/img/icon.ico",
-      "requestedExecutionLevel": "highestAvailable"
+      "requestedExecutionLevel": "highestAvailable",
+      "publish":{
+        "provider": "generic",
+        "url": "http://192.168.1.106:1001/download/"
+      }
     }
   },
   "dependencies": {
     "@electron/remote": "^2.0.1",
     "better-sqlite3": "^7.4.5",
+    "electron-updater": "^4.6.1",
     "form-data": "^4.0.0",
     "fs-extra": "^10.0.0",
     "got": "^11.8.2",
