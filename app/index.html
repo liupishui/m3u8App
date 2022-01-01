@@ -318,12 +318,13 @@
                 convertItem:function(item){
                     //格式转换
                     // console.log(item)
-                    if(item.over!=item.total){
-                        layer.msg('请下载完后进行转换!');
-                    }else if(item.isConvert!=0 && item.isConvert!=null){
-                        layer.msg('已经转换过!');
-                        Y.electronRemote.shell.showItemInFolder(item.downloadPath+'\\'+item.name+'\\'+item.name+'.mp4');
-                    } else if (item.isConverting!=true){
+                    // if(item.over!=item.total){
+                    //     layer.msg('请下载完后进行转换!');
+                    // }else if(item.isConvert!=0 && item.isConvert!=null){
+                    //     layer.msg('已经转换过!');
+                    //     Y.electronRemote.shell.showItemInFolder(item.downloadPath+'\\'+item.name+'\\'+item.name+'.mp4');
+                    // } else 
+                    if (item.isConverting!=true){
                         item.isConverting = true;
                         Y.electron.ipcRenderer.send('convertInfo', JSON.stringify({ name: item.name, m3u8Url: item.m3u8Address, destPath: item.downloadPath }));
                     }else{
