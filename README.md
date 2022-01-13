@@ -54,7 +54,11 @@ https://nodejs.org/en/download/releases/#ref-1
 
 https://www.npmjs.com/package/electron-releases
 
+("the node release vision require abi 76")
+
 npm rebuild --runtime=electron --target=<electron version> --disturl=https://atom.io/download/atom-shell --abi=76
+
+rebuild因为网络失败后，可尝试 --disturl=https://npmmirror.com/mirrors/atom-shell
 
 ### 记录一个打包后，软件打开就关闭的Bug
 
@@ -65,3 +69,32 @@ npm rebuild --runtime=electron --target=<electron version> --disturl=https://ato
 ### 打包教程
 
 https://www.cnblogs.com/qirui/p/8328069.html[https://www.cnblogs.com/qirui/p/8328069.html]
+
+
+### npm config edit
+
+`
+msbuild_path=C:\Program Files\Microsoft Visual Studio\2022\Professional\Msbuild\Current\Bin\MSBuild.exe
+msvs_version=2022
+ELECTRON_MIRROR=http://npmmirror.com/mirrors/electron/
+ELECTRON_BUILDER_BINARIES_MIRROR=http://npmmirror.com/mirrors/electron-builder-binaries/
+REGISTRY=https://registry.npmmirror.com/
+sharp_binary_host=https://npm.taobao.org/mirrors/sharp
+sharp_libvips_binary_host=https://npm.taobao.org/mirrors/sharp-libvips
+
+`
+
+### powershell
+
+`
+set-ExecutionPolicy RemoteSigned
+
+`
+
+### electron下载到C:\Users\Administrator\AppData\Local\electron\Cache
+
+`
+C:\Users\Administrator\AppData\Local\electron\Cache
+
+`
+
