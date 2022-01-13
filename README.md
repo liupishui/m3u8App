@@ -58,7 +58,7 @@ https://www.npmjs.com/package/electron-releases
 
 npm rebuild --runtime=electron --target=<electron version> --disturl=https://atom.io/download/atom-shell --abi=76
 
-rebuild因为网络失败后，可尝试 --disturl=https://npmmirror.com/mirrors/atom-shell
+rebuild因为网络失败后，可重试或修改参数--disturl --disturl=https://npmmirror.com/mirrors/atom-shell
 
 ### 记录一个打包后，软件打开就关闭的Bug
 
