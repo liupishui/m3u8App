@@ -61,6 +61,16 @@ npm rebuild --runtime=electron --target=<electron version> --disturl=https://ato
 
 rebuild因为网络失败后，可重试或修改参数--disturl --disturl=https://npmmirror.com/mirrors/atom-shell
 
+终极命令，统一所有包的abi版本
+
+`
+
+npm rebuild   --dist-url=https://npmmirror.com/mirrors/atom-shell --abi=93
+
+`
+
+
+
 ### 记录一个打包后，软件打开就关闭的Bug
 
 原因是将package.json里build.win.requestedExecutionLevel设置为"requireAdministrator";修改为highestAvailable	
