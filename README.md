@@ -18,7 +18,8 @@ npm install node-gyp -g
 ```
 ### better-sqlite3 报错处理
 
-进入better-sqlite3目录 /node_modules/better-sqlite3后执行下面的命令 
+
+进入better-sqlite3目录 /node_modules/better-sqlite3后执行下面的命令 (可跳过，直接看“解决abi版本不一致”的问题)
 
 ```
 node-gyp rebuild --target=16.0.5 --arch=x64 --target_platform=win32-x64 --dist-url=https://atom.io/download/atom-shell --module_name=node_sqlite3 --module_path=../lib/binding/electron-v16.0.5-win32-x64
