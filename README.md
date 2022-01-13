@@ -84,6 +84,9 @@ sharp_libvips_binary_host=https://npm.taobao.org/mirrors/sharp-libvips
 
 `
 
+npm run env 通过npm run-script命令执行的脚本，可以读取.npmrc里的配置。如 npm run-script start,里就可以
+
+
 ### powershell
 
 `
