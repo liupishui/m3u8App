@@ -63,6 +63,9 @@ rebuild因为网络失败后，可重试或修改参数--disturl --disturl=https
 
 终极命令，统一所有包的abi版本
 
+(类似 ” This version of Node.js requires
+NODE_MODULE_VERSION 93.“ 错误),则运行如下命令：
+
 `
 
 npm rebuild   --dist-url=https://npmmirror.com/mirrors/atom-shell --abi=93
