@@ -285,14 +285,10 @@
             },
             methods: {
                 async thunderDownload(item){
-                    let pathArr = item.downloadPath.split(Y.path.sep);
-                    let taskGroupName = pathArr.splice(-1)[0];
-                    let downloadDir = pathArr.join(Y.path.sep);
-                    console.log(item,downloadDir,taskGroupName);
                     let Err = null;
                     let data = '';
                     try{
-                        data = await Y.m3u8utils.parseM3u8('https://v4.cdtlas.com/20211113/20urU8bN/index.m3u8')
+                        data = await Y.m3u8utils.parseM3u8(item.m3u8Address);
                     }catch(e){
                         Err = e;
                     }
@@ -302,16 +298,14 @@
                     }
                     let tasks = [];
                     for(let x in data.segments){
-                        fetch(data.segments[x].uri);
+                        // fetch(data.segments[x].uri);
                         tasks.push({
                             url:data.segments[x].uri
                         });
                     }
-                    console.log(data);
-                    return;
                     thunderLink.newTask({
-                        downloadDir: downloadDir, // 指定批量任务的下载目录名称，迅雷会在用户剩余空间最大的磁盘根目录中创建这个目录。【若不填此项，会下载到用户默认下载目录】
-                        taskGroupName: taskGroupName, // 指定任务组名称，可将批量任务合并成类似BT任务的【任务组】，迅雷将在下载目录中创建同名子文件夹保存所有下载文件。【推荐填写。若不填此项，迅雷下载列表会显示所有本次创建的下载任务，可能会使用户的下载列表显得杂乱】
+                        downloadDir: item.downloadPath, // 指定批量任务的下载目录名称，迅雷会在用户剩余空间最大的磁盘根目录中创建这个目录。【若不填此项，会下载到用户默认下载目录】
+                        taskGroupName: item.name, // 指定任务组名称，可将批量任务合并成类似BT任务的【任务组】，迅雷将在下载目录中创建同名子文件夹保存所有下载文件。【推荐填写。若不填此项，迅雷下载列表会显示所有本次创建的下载任务，可能会使用户的下载列表显得杂乱】
                         excludePath: '', // 如果您希望批量下载的文件在用户本地保持与服务器上相同的文件目录结构，可以指定排除URL的前缀，迅雷会根据被排除前缀后的URL路径，创建文件夹保存对应的文件。【本项需配合taskGroupName使用，通常用于下载绿色版游戏或程序。若不填此项，将把所有文件都放置于同一层下载目录中】
                         installFile: '', // 指定批量任务中的安装程序或主程序，该任务组下载完成后，用户在迅雷中双击此任务组，将运行指定的文件。该任务组的图标也将变成指定文件的图标。【本项需配合taskGroupName使用，通常用于下载绿色版游戏或程序。若不填此项，下载完成后，用户双击此任务，将打开下载文件所在的文件夹】
                         runParams: '',  // 指定打开安装程序或主程序时的启动参数【视需求填写】
