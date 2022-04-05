@@ -233,7 +233,8 @@
                             </div>
                         </div>
                         <div class="item_bd_r">
-                            <button v-if="item.over!=item.total||item.total==0" class="btn_redownload" @click="redownload(item)">重新下载</button>
+                            <!-- <button v-if="item.over!=item.total||item.total==0" class="btn_redownload" @click="redownload(item)">重新下载</button> -->
+                            <button class="btn_redownload" @click="redownload(item)">重新下载</button>
                             <button class="btn_play" @click="thunderDownload(item)">使用迅雷下载</button>
                             <button class="btn_convert" @click="convertItem(item)">转为mp4</button>
                             <button class="btn_play" @click="play(item)">播放</button>
@@ -647,9 +648,9 @@
                         m3u8Address: 'http://xxx.com/fdsafa.m3u8',
                         downloadPath: 'E:\\电影\\狂神魔尊',
                         })`
-                    , '批量添加示例：\n', `Y.api.gotProxy('http://www.kudian20.com/index.php/vod/detail/id/11462.html').then(data=>{
+                    , '批量添加示例：\n', `Y.m3u8utils.undiciRequest('http://www.kudian20.com/index.php/vod/detail/id/11462.html').then(res=>{
                         //获取全部视频资源地址
-                        let movies = $(data).find('a[href*=m3u8]');
+                        let movies = $(res.data.toString()).find('a[href*=m3u8]');
                         movies.each((key,movieCurr)=>{
                             //将视频资源添加进列表
                             Y.api.addDownloadItem({
@@ -661,28 +662,23 @@
                         })
                         alert('添加成功');
                     })`
-                    ,'二次解析批量添加示例:',` Y.api.gotProxy('http://fqzy.cc/index.php/vod/detail/id/93702.html').then(async (data) => {
+                    ,'二次解析批量添加示例:',` Y.m3u8utils.undiciRequest('http://fqzy.cc/index.php/vod/detail/id/89605.html').then(async (res) => {
                         //获取全部视频资源地址
-                        let movies = $(data).find('[name=copy_sel]').parent();
+                        let movies = $(res.data.toString()).find('[name=copy_sel]').parent();
                         console.log(movies);
+                        let Promise
                         for (let i = 0; i < movies.length; i++) {
-                            (function(movie,i){
-                                setTimeout(async() => {
-                                    let datas = await Y.api.gotProxy('https://dp.8b5q.cn/dplayer/?url=' + $(movie).text().split('$')[1]);
-                                    datas.replace(/https.*\.m3u8/, async function(a, b) {
-                                    console.log($(movie).text().split('$')[0])
-                                    //将视频资源添加进列表
-                                        Y.api.addDownloadItem({
-                                            name: '天龙八部_' + $(movie).text().split('$')[0],
-                                            m3u8Address: a,
-                                            downloadPath: 'H:/电影/天龙八部',
-                                            autoDownLoad: true //添加完成后是否自动开启下载，默认不开启
-                                        })
+                            let res = await Y.m3u8utils.undiciRequest('https://dp.8b5q.cn/dplayer/?url=' + $(movies[i]).text().split('$')[1]);
+                            res.data.toString().replace(/https.*.m3u8/, function (a, b) {
+                                //将视频资源添加进列表
+                                Y.api.addDownloadItem({
+                                    name: '天龙八部_' + $(movies[i]).text().split('$')[0],
+                                    m3u8Address: a,
+                                    downloadPath: 'H:/电影/天龙八部',
+                                    autoDownLoad: false //添加完成后是否自动开启下载，默认不开启
+                                })
 
-                                    })
-
-                                }, 2000 * i);
-                            })(movies[i],i)
+                            })
                         }
                     })`
                     ,`网址大全：番茄资源：http://fqzy.cc/
