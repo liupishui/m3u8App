@@ -1,6 +1,16 @@
 // console.log('child pid: ' + process.pid);
 let m3u8Utils = require('m3u8utils');
 // console.log(m3u8Utils);
+let CryptoJS = require('crypto-js');
+let BASE64 = require('./BASE64.js');
+function decrypt(text,base64) {//非常重要
+      var decrypt = CryptoJS.TripleDES.decrypt(text, base64, {
+          mode: CryptoJS.mode.ECB,
+          padding: CryptoJS.pad.Pkcs7
+      });
+      var parseData = decrypt.toString(CryptoJS.enc.Utf8);
+      return BASE64.decoder(parseData)
+  }
 
 process.on('message', function(msg){
     let downloadNum = 0;
@@ -22,6 +32,19 @@ process.on('message', function(msg){
         }else{
             downloadNum++;
         }
+        //解密示例开始
+        // 视频网站https://k.cnki.net/
+        if(cryptoKey){
+            if(cryptoKey.length!==16){
+                //如果不等于16
+                var key = "YUVQc1JtUy9XMXR1WkVta3RkV3RDN0FMY0U4VkJHSVY=";
+                    key = BASE64.decoder(key);
+                    var base64 = CryptoJS.enc.Utf8.parse(key);
+                    let cryptoKeyTrue = decrypt(Buffer.from(cryptoKey).toString(),base64);//真正的cryptoKey
+                    mediaData.cryptoKey = new Uint8Array(Buffer.from(cryptoKeyTrue));
+            }
+        }
+        //解密示例结束
         process.send({error:errNum, errorInfo:errorCurr, over: downloadNum, total: parseM3u8RstSegmentsOrg.length, m3u8Url: msg.m3u8Url });
         return mediaData;
     })
