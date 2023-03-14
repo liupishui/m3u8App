@@ -65,6 +65,7 @@ function my_Database(options_input){
     };
     options = {...options_default,...options_input};
     let ReturnDB = new Database(options.DB,options);
+    ReturnDB.pragma('journal_mode = WAL');
 
     //创建基础表
     // ReturnDB.__proto__.createTable = function () {
