@@ -506,7 +506,7 @@
         movieUpdateFun = _.throttle(function () {
                 // console.log(window.movieInfoCurr);
                 sqliteDB.movieUpdate(window.movieInfoCurr);
-            }, 400);
+            }, 100);
 
         Y.electron.ipcRenderer.on('process', (event, args) => {
                 //更新下载进度
