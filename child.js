@@ -16,6 +16,22 @@ process.on('message', function(msg){
     let downloadNum = 0;
     let errNum = 0;
     m3u8Utils.downloadM3u8(msg.m3u8Url, msg.destPath+'/'+msg.name+'/', function (mediaData, TsInfo, pathTarget, segmentsOrder, parseM3u8RstSegmentsOrg, TsInfoKeyMethod, cryptoKey, cryptoIv) {
+        //解密示例开始
+        // 视频网站https://k.cnki.net/
+        if(cryptoKey){
+            if(cryptoKey.length!==16){
+                //如果不等于16
+                var key = "YUVQc1JtUy9XMXR1WkVta3RkV3RDN0FMY0U4VkJHSVY=";
+                    key = BASE64.decoder(key);
+                    var base64 = CryptoJS.enc.Utf8.parse(key);
+                    let cryptoKeyTrue = decrypt(Buffer.from(cryptoKey).toString(),base64);//真正的cryptoKey
+                    mediaData.cryptoKey = new Uint8Array(Buffer.from(cryptoKeyTrue));
+            }
+        }
+        //解密示例结束
+        return mediaData;
+    },
+    function(mediaData, TsInfo, pathTarget, segmentsOrder, parseM3u8RstSegmentsOrg, TsInfoKeyMethod, cryptoKey, cryptoIv){
         let errorCurr = {};
         if(mediaData.error){
             errNum++;
@@ -32,21 +48,7 @@ process.on('message', function(msg){
         }else{
             downloadNum++;
         }
-        //解密示例开始
-        // 视频网站https://k.cnki.net/
-        if(cryptoKey){
-            if(cryptoKey.length!==16){
-                //如果不等于16
-                var key = "YUVQc1JtUy9XMXR1WkVta3RkV3RDN0FMY0U4VkJHSVY=";
-                    key = BASE64.decoder(key);
-                    var base64 = CryptoJS.enc.Utf8.parse(key);
-                    let cryptoKeyTrue = decrypt(Buffer.from(cryptoKey).toString(),base64);//真正的cryptoKey
-                    mediaData.cryptoKey = new Uint8Array(Buffer.from(cryptoKeyTrue));
-            }
-        }
-        //解密示例结束
         process.send({error:errNum, errorInfo:errorCurr, over: downloadNum, total: parseM3u8RstSegmentsOrg.length, m3u8Url: msg.m3u8Url });
-        return mediaData;
     })
     
     // console.log('child get message: ' + JSON.stringify(msg));
