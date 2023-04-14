@@ -16,32 +16,37 @@ function decrypt(text,base64) {//非常重要
 process.on('message', function(msg){
     let downloadNum = 0;
     let errNum = 0;
-    m3u8Utils.downloadM3u8(msg.m3u8Url, msg.destPath+'/'+msg.name+'/', async function (mediaData, TsInfo, pathTarget, segmentsOrder, parseM3u8RstSegmentsOrg, TsInfoKeyMethod, cryptoKey, cryptoIv) {
+    m3u8Utils.downloadM3u8(msg.m3u8Url, msg.destPath+'/'+msg.name+'/', function (mediaData, TsInfo, pathTarget, segmentsOrder, parseM3u8RstSegmentsOrg, TsInfoKeyMethod, cryptoKey, cryptoIv) {
         //解密示例开始
         //解密示例1，视频网站https://xchina.co/
-        if(TsInfo.uri.indexOf('playhls.com')!==-1){
-            let options={
-                retry:3,//重试次数
-                bodyTimeout:30000,
-                headersTimeout:30000,
-                maxRedirections:3,//最大跳转次数,如301
-                headers:{
-                    "user-agent":"Mozilla/5.0 (Windows NT 10.0; WOW64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/108.0.5359.95 Safari/537.36",
-                    "Referer":"https://xchina.co/video/id-63db5d3105d6d.html",
-                    "Origin":"https://xchina.co",
-                    "Host":"s1.playhls.com",
-                }
-            };
-            let response = await undici.request(TsInfo.uri,options);
-            if(response.statusCode===200){
-                let dataAll = [];
-                for await (const data of response.body) {
-                    dataAll.push(data);
-                }
-                let BufferDataAll = Buffer.concat(dataAll);
-                console.log(BufferDataAll);
-            }
-        }
+        // if(TsInfo.uri.indexOf('playhls.com')!==-1){
+        //     let options={
+        //         retry:3,//重试次数
+        //         bodyTimeout:30000,
+        //         headersTimeout:30000,
+        //         maxRedirections:3,//最大跳转次数,如301
+        //         headers:{
+        //             "user-agent":"Mozilla/5.0 (Windows NT 10.0; WOW64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/108.0.5359.95 Safari/537.36",
+        //             "Referer":"https://xchina.co",
+        //             "Origin":"https://xchina.co",
+        //             "Host":"s1.playhls.com",
+        //         }
+        //     };
+        //     try{
+        //         let response = await undici.request(TsInfo.key.uri,options);
+        //         if(response.statusCode===200){
+        //             let dataAll = [];
+        //             for await (const data of response.body) {
+        //                 dataAll.push(data);
+        //             }
+        //             let BufferDataAll = Buffer.concat(dataAll);
+        //             console.log(BufferDataAll.length);
+        //         }
+    
+        //     }catch(e){
+        //         console.log(e);
+        //     }
+        // }
         // 视频网站https://k.cnki.net/
         if(cryptoKey){
             if(cryptoKey.length!==16){
