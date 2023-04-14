@@ -41,9 +41,6 @@ process.on('message', function(msg){
             // var str_next = '░', str_over ='█' ,total = 80;
             // var str_over_length = parseInt(downloadNum / parseM3u8RstSegmentsOrg.length * 80);
             // log((downloadNum / parseM3u8RstSegmentsOrg.length * 100).toFixed(2)+'%' + str_over.repeat(str_over_length) + str_next.repeat(80 - str_over_length) + downloadNum + '/' + parseM3u8RstSegmentsOrg.length);
-            if(TsInfoKeyMethod){//加密的情况解密失败从成功的里面减去一个(因为会解密的时候会走这个方法)
-                downloadNum--;
-            }
             errorCurr = mediaData.error;
         }else{
             downloadNum++;
