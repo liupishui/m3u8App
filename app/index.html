@@ -234,6 +234,7 @@
                         </div>
                         <div class="item_bd_r">
                             <!-- <button v-if="item.over!=item.total||item.total==0" class="btn_redownload" @click="redownload(item)">重新下载</button> -->
+                            <button class="btn_redownload" @click="openItemInfolder(item)">打开所在文件夹</button>
                             <button class="btn_redownload" @click="redownload(item)">重新下载</button>
                             <button class="btn_play" @click="thunderDownload(item)">使用迅雷下载</button>
                             <button class="btn_convert" @click="convertItem(item)">转为mp4</button>
@@ -285,6 +286,10 @@
             mounted() {
             },
             methods: {
+                openItemInfolder(item){
+                    Y.electronRemote.shell.openPath(Y.path.join(item.downloadPath,item.name));
+                    //Y.electronRemote.shell.showItemInFolder(movieInfo[0].downloadPath + '\\' + movieInfo[0].name + '\\' + movieInfo[0].name + '.mp4');
+                },
                 async thunderDownload(item){
                     let Err = null;
                     let data = '';
