@@ -342,7 +342,8 @@ ipcMain.on('play', async (evt, args) => {
                 // }
                 if(fs.existsSync(tsPathCurr)&&fs.statSync(tsPathCurr).size!==0){
                     //如果存在则直接输出
-                    rstData = await getLocalData(tsPathCurr);
+                    //rstData = await getLocalData(tsPathCurr);
+                    rstData = fs.readFileSync(tsPathCurr);
                     res.write(rstData);
                 }else{
                     //如果不存在，则直接读取下一个存在的帧
