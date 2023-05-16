@@ -274,7 +274,7 @@ ipcMain.on('play', async (evt, args) => {
     let movieInfo = JSON.parse(args);
     let serverPathRoot = movieInfo.downloadPath+'/'+movieInfo.name;
     let m3u8Path = fs.existsSync(serverPathRoot+'/index_new.m3u8')?serverPathRoot+'/index_new.m3u8':serverPathRoot+'/index.m3u8';
-    
+
     let DataM3u8 = await m3u8utils.parseM3u8(m3u8Path);
     // console.log(DataM3u8.segments);
     let server = http.createServer(async(req,res)=>{
@@ -346,13 +346,15 @@ ipcMain.on('play', async (evt, args) => {
                     res.write(rstData);
                 }else{
                     //如果不存在，则直接读取下一个存在的帧
-                    let currIndex = DataM3u8.segments.findIndex(function(val){return val.uri.indexOf(req.url)!==-1;});
+                    var urlCurr = path.parse(req.url);
+                    console.log(urlCurr);
+                    let currIndex = DataM3u8.segments.findIndex(function(val){return val.uri.indexOf(path.parse(req.url).base)!==-1;});
                     var isWrite = false;
                     for(let i=currIndex;i<DataM3u8.segments.length;i++){
                         if (isWrite === false) {
-                            if(fs.existsSync(DataM3u8.segments[currIndex].uri)&&fs.statSync(DataM3u8.segments[currIndex].uri).size!==0){
+                            if(fs.existsSync(DataM3u8.segments[i].uri)&&fs.statSync(DataM3u8.segments[i].uri).size!==0){
                                 isWrite = true;
-                                res.write(fs.readFileSync(DataM3u8.segments[currIndex].uri));
+                                res.write(fs.readFileSync(DataM3u8.segments[i].uri));
                             }
                         }
                     }
