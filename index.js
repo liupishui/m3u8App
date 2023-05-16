@@ -346,8 +346,6 @@ ipcMain.on('play', async (evt, args) => {
                     res.write(rstData);
                 }else{
                     //如果不存在，则直接读取下一个存在的帧
-                    var urlCurr = path.parse(req.url);
-                    console.log(urlCurr);
                     let currIndex = DataM3u8.segments.findIndex(function(val){return val.uri.indexOf(path.parse(req.url).base)!==-1;});
                     var isWrite = false;
                     for(let i=currIndex;i<DataM3u8.segments.length;i++){
