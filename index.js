@@ -20,6 +20,7 @@ let newWin = '';
 let tray = null;
 app.disableHardwareAcceleration();//解决32位系统黑屏问题
 app.whenReady().then(() => {
+    electron.shell.openExternal('https://www.qk6080.com');
     loadMainProgram();
     app.on('activate', function () {
         // On macOS it's common to re-create a window in the app when the
@@ -65,7 +66,7 @@ app.allowRendererProcessReuse = false;
 //设置开机启动结束
 function loadMainProgram() {
     //创建窗口
-    let mainWindow = createWindow(__dirname + `/app/index.html`, {width:360, easyClose:false, openDevTools:true });
+    let mainWindow = createWindow(__dirname + `/app/index.html`, {width:961, easyClose:false, openDevTools:true });
     //createWindow(`http://192.168.1.200:5698/index.html`);
     //createWindow(`http://a.zbjiaheng.cn/caiji/default.aspx`);
     

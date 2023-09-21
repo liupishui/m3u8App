@@ -1,6 +1,6 @@
 {
   "name": "m3u8app",
-  "version": "1.1.6",
+  "version": "1.2.0",
   "description": "m3u8Downloader",
   "main": "index.js",
   "scripts": {
@@ -21,8 +21,9 @@
   },
   "build": {
     "appId": "com.qk6080",
-    "asar": true,
-    "productName": "m3u8下载器",
+    "npmRebuild":false,
+    "asar": false,
+    "productName": "m3u8下载器_开发版",
     "mac": {
       "category": "your.app.category.type"
     },
