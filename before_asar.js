@@ -242,7 +242,7 @@ let encrypt = function () {
 
         }
         if(result!==''){
-          fs.writeFileSync(filepath,result);
+          fs.writeFileSync(filepath,result.code);
         }
         console.log(`minify: ${filepath} ${i}/${filesArrRst.length}`);
       }
