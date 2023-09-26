@@ -198,6 +198,7 @@ let unencryptArrReg = [
 let canEncrypt = function (filePath, unencryptArrReg) {
   return unencryptArrReg.filter(element => { return filePath.indexOf(element) !== -1 }).length === 0;
 }
+let UglifyJS = require("uglify-js");
 let encrypt = function () {
   let JavaScriptObfuscator = require('javascript-obfuscator');
   let filesArrRst = JSON.parse(fs.readFileSync('./jsFiles.txt', 'utf-8'));
@@ -232,8 +233,19 @@ let encrypt = function () {
           }
         }
         console.log(`${i}/${filesArrRst.length}`);
-      }
+      }else {
+        let code = fs.readFileSync(filepath, 'utf-8');
+        let result = '';
+        try{
+          result = UglifyJS.minify(code);
+        }catch(e){
 
+        }
+        if(result!==''){
+          fs.writeFileSync(filepath,result);
+        }
+        console.log(`minify: ${i}/${filesArrRst.length}`);
+      }
     }
   }
   console.log('--- encrypt over ---');
