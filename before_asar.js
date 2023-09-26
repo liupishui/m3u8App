@@ -234,19 +234,19 @@ let encrypt = function () {
         }
         console.log(`${i}/${filesArrRst.length}`);
       }else {
-        let code = fs.readFileSync(filepath, 'utf-8');
-        let result = '';
-        try{
-          result = UglifyJS.minify(code);
-        }catch(e){
+        // let code = fs.readFileSync(filepath, 'utf-8');
+        // let result = '';
+        // try{
+        //   result = UglifyJS.minify(code);
+        // }catch(e){
 
-        }
-        if(result!==''){
-          if(typeof(result.code)==='string'){
-            fs.writeFileSync(filepath,result.code);
-          }
-        }
-        console.log(`minify: ${filepath} ${i}/${filesArrRst.length}`);
+        // }
+        // if(result!==''){
+        //   if(typeof(result.code)==='string'){
+        //     fs.writeFileSync(filepath,result.code);
+        //   }
+        // }
+        // console.log(`minify: ${filepath} ${i}/${filesArrRst.length}`);
       }
     }
   }
