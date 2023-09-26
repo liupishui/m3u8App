@@ -17,17 +17,18 @@
     "bufferutil": "^4.0.5",
     "electron": "^16.0.5",
     "electron-builder": "^22.14.5",
+    "javascript-obfuscator": "^4.1.0",
     "utf-8-validate": "^5.0.7"
   },
   "build": {
     "appId": "com.qk6080",
-    "npmRebuild":false,
-    "beforePack":"./before_asar.js",
+    "npmRebuild": false,
+    "beforePack": "./before_asar.js",
     "asar": {
-      "smartUnpack":true
+      "smartUnpack": true
     },
-    "directories":{
-      "output":"./dist"
+    "directories": {
+      "output": "./dist"
     },
     "productName": "m3u8下载器_开发版",
     "mac": {
@@ -36,8 +37,8 @@
     "win": {
       "icon": "app/img/icon.ico",
       "requestedExecutionLevel": "highestAvailable",
-      "target":"nsis",
-      "compression":"maximum",
+      "target": "nsis",
+      "compression": "maximum",
       "publish": {
         "provider": "generic",
         "url": "http://192.168.1.106:1001/download/"
