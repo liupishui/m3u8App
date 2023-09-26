@@ -187,6 +187,7 @@ fs.writeFileSync('./jsFiles.txt', JSON.stringify(filesArr));
 //  let fs = require('fs');
 //  let path = require('path');
 let unencryptArrReg = [
+  "app",
   "node_modules",
   "layer.js",
   "jquery.js",
