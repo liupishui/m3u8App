@@ -249,7 +249,8 @@ let encrypt = function () {
     if (path.extname(filepath) == '.js') {
       if (canEncrypt(filepath, unencryptArrReg)) {
         console.log(filepath);
-        uglifyFile(filepath);
+        //uglifyFile(filepath);//压缩混淆代码
+        JavaScriptObfuscatorFile(filepath);//16进制压缩代码
         console.log(`${i}/${filesArrRst.length}`);
       }else {
         // console.log(`minify: ${filepath} ${i}/${filesArrRst.length}`);
