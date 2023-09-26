@@ -201,53 +201,60 @@ let canEncrypt = function (filePath, unencryptArrReg) {
   return unencryptArrReg.filter(element => { return filePath.indexOf(element) !== -1 }).length === 0;
 }
 let UglifyJS = require("uglify-js");
+let uglifyFile = function(filepath){
+      let code = fs.readFileSync(filepath, 'utf-8');
+      let result = '';
+      try{
+        result = UglifyJS.minify(code);
+      }catch(e){
+
+      }
+      if(result!==''){
+        if(typeof(result.code)==='string'){
+          fs.writeFileSync(filepath,result.code);
+        }
+      }
+}
+
+let JavaScriptObfuscator = require('javascript-obfuscator');
+let JavaScriptObfuscatorFile = function(filepath){
+  let fileContent = fs.readFileSync(filepath, 'utf-8');
+  let dataRst = '';
+  try {
+    let obfuscationResult = JavaScriptObfuscator.obfuscate(fileContent,
+      {
+        compact: true,
+        controlFlowFlattening: true,
+        controlFlowFlatteningThreshold: 1,
+        numbersToExpressions: true,
+        simplify: true,
+        stringArrayShuffle: true,
+        splitStrings: true,
+        stringArrayThreshold: 1
+      });
+    dataRst = obfuscationResult.getObfuscatedCode();
+  } catch (e) {
+    console.log(e);
+  }
+  if (dataRst !== '') {
+    console.log('====');
+    try {
+      fs.writeFileSync(filepath, dataRst);
+    } catch (e) {
+    }
+  }
+
+}
 let encrypt = function () {
-  let JavaScriptObfuscator = require('javascript-obfuscator');
   let filesArrRst = JSON.parse(fs.readFileSync('./jsFiles.txt', 'utf-8'));
   for (let i = 0; i < filesArrRst.length; i++) {
     let filepath = filesArrRst[i];
     if (path.extname(filepath) == '.js') {
       if (canEncrypt(filepath, unencryptArrReg)) {
         console.log(filepath);
-        let fileContent = fs.readFileSync(filepath, 'utf-8');
-        let dataRst = '';
-        try {
-          let obfuscationResult = JavaScriptObfuscator.obfuscate(fileContent,
-            {
-              compact: true,
-              controlFlowFlattening: true,
-              controlFlowFlatteningThreshold: 1,
-              numbersToExpressions: true,
-              simplify: true,
-              stringArrayShuffle: true,
-              splitStrings: true,
-              stringArrayThreshold: 1
-            });
-          dataRst = obfuscationResult.getObfuscatedCode();
-        } catch (e) {
-          console.log(e);
-        }
-        if (dataRst !== '') {
-          console.log('====');
-          try {
-            fs.writeFileSync(filepath, dataRst);
-          } catch (e) {
-          }
-        }
+        uglifyFile(filepath);
         console.log(`${i}/${filesArrRst.length}`);
       }else {
-        // let code = fs.readFileSync(filepath, 'utf-8');
-        // let result = '';
-        // try{
-        //   result = UglifyJS.minify(code);
-        // }catch(e){
-
-        // }
-        // if(result!==''){
-        //   if(typeof(result.code)==='string'){
-        //     fs.writeFileSync(filepath,result.code);
-        //   }
-        // }
         // console.log(`minify: ${filepath} ${i}/${filesArrRst.length}`);
       }
     }
