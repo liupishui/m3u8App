@@ -193,38 +193,40 @@ let getFileInfo = function(dirname){
  //混淆开始
 //  let fs = require('fs');
 //  let path = require('path');
- let JavaScriptObfuscator = require('javascript-obfuscator');
-let filesArrRst = JSON.parse(fs.readFileSync('./jsFiles.txt','utf-8'));
-for(let i=0;i<filesArrRst.length;i++){
- let filepath = filesArrRst[i];
- if(path.extname(filepath)=='.js'){
-   let fileContent = fs.readFileSync(filepath,'utf-8');
-   let dataRst = '';
-   try{
-     let obfuscationResult = JavaScriptObfuscator.obfuscate(fileContent,
-       {
-           compact: true,
-           controlFlowFlattening: true,
-           controlFlowFlatteningThreshold: 1,
-           numbersToExpressions: true,
-           simplify: true,
-           stringArrayShuffle: true,
-           splitStrings: true,
-           stringArrayThreshold: 1
-       });
-       dataRst = obfuscationResult.getObfuscatedCode();
-   }catch(e){
-     console.log(e);
-   }
-   if(dataRst!==''){
-     console.log('====');
+let encrypt  = function(){
+  let JavaScriptObfuscator = require('javascript-obfuscator');
+  let filesArrRst = JSON.parse(fs.readFileSync('./jsFiles.txt','utf-8'));
+  for(let i=0;i<filesArrRst.length;i++){
+   let filepath = filesArrRst[i];
+   if(path.extname(filepath)=='.js'){
+     let fileContent = fs.readFileSync(filepath,'utf-8');
+     let dataRst = '';
      try{
-       fs.writeFileSync(filepath,dataRst);
+       let obfuscationResult = JavaScriptObfuscator.obfuscate(fileContent,
+         {
+             compact: true,
+             controlFlowFlattening: true,
+             controlFlowFlatteningThreshold: 1,
+             numbersToExpressions: true,
+             simplify: true,
+             stringArrayShuffle: true,
+             splitStrings: true,
+             stringArrayThreshold: 1
+         });
+         dataRst = obfuscationResult.getObfuscatedCode();
      }catch(e){
+       console.log(e);
      }
+     if(dataRst!==''){
+       console.log('====');
+       try{
+         fs.writeFileSync(filepath,dataRst);
+       }catch(e){
+       }
+     }
+     console.log(`${i}/${filesArrRst.length}`);  
    }
-   console.log(`${i}/${filesArrRst.length}`);  
- }
+  }
+  console.log('--- encrypt over ---');  
 }
-console.log('--- encrypt over ---');
-
+module.exports = encrypt;
