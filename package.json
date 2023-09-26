@@ -30,7 +30,7 @@
     "directories": {
       "output": "./dist"
     },
-    "productName": "m3u8下载器_开发版",
+    "productName": "m3u8下载器",
     "mac": {
       "category": "your.app.category.type"
     },
