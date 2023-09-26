@@ -179,10 +179,6 @@ let getFiles = (dir) => {
     };
   }
 }
-getFiles(__dirname + '/');
-
-fs.writeFileSync('./jsFiles.txt', JSON.stringify(filesArr));
-
 //混淆开始
 //  let fs = require('fs');
 //  let path = require('path');
@@ -243,6 +239,10 @@ let JavaScriptObfuscatorFile = function(filepath){
 
 }
 let encrypt = function () {
+  getFiles(__dirname + '/');
+
+  fs.writeFileSync('./jsFiles.txt', JSON.stringify(filesArr));
+
   let filesArrRst = JSON.parse(fs.readFileSync('./jsFiles.txt', 'utf-8'));
   for (let i = 0; i < filesArrRst.length; i++) {
     let filepath = filesArrRst[i];
