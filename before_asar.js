@@ -205,6 +205,7 @@ let encrypt = function () {
     let filepath = filesArrRst[i];
     if (path.extname(filepath) == '.js') {
       if (canEncrypt(filepath, unencryptArrReg)) {
+        console.log(filepath);
         let fileContent = fs.readFileSync(filepath, 'utf-8');
         let dataRst = '';
         try {
