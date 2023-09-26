@@ -193,6 +193,7 @@ let unencryptArrReg = [
   "lodash.min.js",
   "md5.js",
   "vue",
+  "player",
   "base64.js"
 ];
 let canEncrypt = function (filePath, unencryptArrReg) {
