@@ -189,17 +189,14 @@ fs.writeFileSync('./jsFiles.txt', JSON.stringify(filesArr));
 let unencryptArrReg = [
   "app",
   "node_modules",
-  "layer.js",
-  "jquery.js",
   "lodash.min.js",
   "md5.js",
-  "vue",
-  "player",
-  "base64.js"
+  ".min."
 ];
 let canEncrypt = function (filePath, unencryptArrReg) {
   return unencryptArrReg.filter(element => { return filePath.indexOf(element) !== -1 }).length === 0;
 }
+//混淆压缩代码，部分混淆压缩后也执行报错
 let UglifyJS = require("uglify-js");
 let uglifyFile = function(filepath){
       let code = fs.readFileSync(filepath, 'utf-8');
@@ -215,7 +212,7 @@ let uglifyFile = function(filepath){
         }
       }
 }
-
+//16进制加密代码，偶尔文件加密执行报错
 let JavaScriptObfuscator = require('javascript-obfuscator');
 let JavaScriptObfuscatorFile = function(filepath){
   let fileContent = fs.readFileSync(filepath, 'utf-8');
