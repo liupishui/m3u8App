@@ -22,7 +22,13 @@
   "build": {
     "appId": "com.qk6080",
     "npmRebuild":false,
-    "asar": false,
+    "beforePack":"./before_asar.js",
+    "asar": {
+      "smartUnpack":true
+    },
+    "directories":{
+      "output":"./dist"
+    },
     "productName": "m3u8下载器_开发版",
     "mac": {
       "category": "your.app.category.type"
@@ -30,6 +36,8 @@
     "win": {
       "icon": "app/img/icon.ico",
       "requestedExecutionLevel": "highestAvailable",
+      "target":"nsis",
+      "compression":"maximum",
       "publish": {
         "provider": "generic",
         "url": "http://192.168.1.106:1001/download/"
