@@ -186,19 +186,34 @@ let getFileInfo = function(dirname){
       };
     }
   }
-  getFiles(__dirname+'/app/');
+  getFiles(__dirname+'/');
   
  fs.writeFileSync('./jsFiles.txt',JSON.stringify(filesArr));
 
  //混淆开始
 //  let fs = require('fs');
 //  let path = require('path');
+let unencryptArrReg = [
+  "node_modules/",
+  "layer.js",
+  "jquery.js",
+  "lodash.min.js",
+  "md5.js",
+  "vue",
+  "base64.js"
+];
+let canEncrypt = function(filePath,unencryptArrReg){
+    return unencryptArrReg.filter(element=>{return filePath.indexOf(element)!==-1}).length === 0;
+}
 let encrypt  = function(){
   let JavaScriptObfuscator = require('javascript-obfuscator');
   let filesArrRst = JSON.parse(fs.readFileSync('./jsFiles.txt','utf-8'));
   for(let i=0;i<filesArrRst.length;i++){
    let filepath = filesArrRst[i];
    if(path.extname(filepath)=='.js'){
+    if(!canEncrypt(filepath,unencryptArrReg)){
+      return;
+    }
      let fileContent = fs.readFileSync(filepath,'utf-8');
      let dataRst = '';
      try{
