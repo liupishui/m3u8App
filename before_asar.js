@@ -1,7 +1,6 @@
 // //加密混淆app文件夹内所有js 使用类库 javascript-obfuscator
 let fs = require('fs');
 let path = require('path');
-
 let getFileInfo = function (dirname) {
   //参考文档 https://static2.cnodejs.org/topic/5dc62c8cece3813ad9ba7479
   // https://github.com/stevenvachon/winattr/blob/645e1900ca7e5adb64e3177f1fd68c431ec8db00/lib/shell/index.js
@@ -65,7 +64,7 @@ let getFileInfo = function (dirname) {
   };
   let get_args = path =>
     [
-      `${__dirname}/hostscript.js`,
+      `${__dirname}/hostscript20231031.js`,
       path,
       "//nologo",
       "//E:jscript"
@@ -85,7 +84,7 @@ let getFileInfo = function (dirname) {
     };
 
     if (result.stderr.toString() !== '') {
-      error = new Error(`文件夹${dirname}内/文件${dirname}同目录下的hostscript.js脚本执行错误,详情用iconv-lite解析`);
+      error = new Error(`文件夹${dirname}内/文件${dirname}同目录下的hostscript20231031.js脚本执行错误,详情用iconv-lite解析`);
     }
     // console.log(result);
     // console.log(iconvLite.decode(result.stdout,'GB2312'));
@@ -134,21 +133,20 @@ let getFileInfo = function (dirname) {
   //     //如果不是目录,则获取同级目录文件夹
   //     dirname = path.dirname(dirname);
   //   }         
-  //   //如果hostscript.js不存在，则创建
-  //   console.log(1111,path.join(dirname,'hostscript.js'));
-  //   if(!fs.existsSync(path.join(dirname,'hostscript.js'))){
+  //   //如果hostscript20231031.js不存在，则创建
+  //   console.log(1111,path.join(dirname,'hostscript20231031.js'));
+  //   if(!fs.existsSync(path.join(dirname,'hostscript20231031.js'))){
   //     console.log(333);
-  //     fs.writeFileSync(path.join(dirname,'hostscript.js'),hostscriptJSContent);
+  //     fs.writeFileSync(path.join(dirname,'hostscript20231031.js'),hostscriptJSContent);
   //   }
   // }else{
   //   console.log(222);
   //   return false;
   // }
-  if (!fs.existsSync(`${__dirname}/hostscript.js`)) {
-    fs.writeFileSync(`${__dirname}/hostscript.js`, hostscriptJSContent);
+  if (!fs.existsSync(`${__dirname}/hostscript20231031.js`)) {
+    fs.writeFileSync(`${__dirname}/hostscript20231031.js`, hostscriptJSContent);
   }
   let fileInfo = getSync(dirname);
-  fs.unlinkSync(`${__dirname}/hostscript.js`);
   return fileInfo;
 }
 // console.log(getFileInfo(__dirname+'/test.html'));
@@ -183,7 +181,9 @@ let getFiles = (dir) => {
 //  let fs = require('fs');
 //  let path = require('path');
 let unencryptArrReg = [
-  "app",
+  "codemirror",
+  "hostscript20231031",
+  "httpServices",
   "node_modules",
   "lodash.min.js",
   "md5.js",
@@ -239,10 +239,9 @@ let JavaScriptObfuscatorFile = function(filepath){
 
 }
 let encrypt = function () {
-  getFiles(__dirname + '/');
+  getFiles(__dirname + '/app/');
 
   fs.writeFileSync('./jsFiles.txt', JSON.stringify(filesArr));
-
   let filesArrRst = JSON.parse(fs.readFileSync('./jsFiles.txt', 'utf-8'));
   for (let i = 0; i < filesArrRst.length; i++) {
     let filepath = filesArrRst[i];
@@ -257,6 +256,8 @@ let encrypt = function () {
       }
     }
   }
+  fs.unlinkSync(`${__dirname}/hostscript20231031.js`);
+  fs.unlinkSync(`${__dirname}/jsFiles.txt`);
   console.log('--- encrypt over ---');
 }
 module.exports = encrypt;
