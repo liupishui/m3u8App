@@ -181,6 +181,9 @@ let getFiles = (dir) => {
 //  let fs = require('fs');
 //  let path = require('path');
 let unencryptArrReg = [
+  "jquery",
+  "vue",
+  "md5",
   "codemirror",
   "hostscript20231031",
   "httpServices",
