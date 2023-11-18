@@ -40,7 +40,7 @@ let createTable = function(){
 //新增影片
 let movieInsert = function(movieInfo){
     const stmt = this.prepare('INSERT INTO list (name, m3u8Address, progress, downloadPath, over, total, time, isConvert) VALUES (?, ?, ?, ?, ?, ?, ?, ?)');
-    return stmt.run(movieInfo.name, movieInfo.m3u8Address, movieInfo.progress, movieInfo.downloadPath, movieInfo.over, movieInfo.total, movieInfo.time, movieInfo.isConvert).changes;
+    return stmt.run(movieInfo.name, movieInfo.m3u8Address, movieInfo.progress, movieInfo.downloadPath, movieInfo.over, movieInfo.total, movieInfo.time, movieInfo.isConvert).lastInsertRowid;
 };
 //更新影片
 //UPDATE "main"."list" SET "downloadPath" = '2' WHERE rowid = '1'

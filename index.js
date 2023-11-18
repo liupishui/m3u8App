@@ -202,8 +202,23 @@ if (!gotTheLock) {
     })
 
 }
+let childDownloadProcess = [];
 //如果软件已经启动，则直接显示已经启动的软件
-
+ipcMain.on('deleteProcess',async (evt,args)=>{
+    let deleteId = JSON.parse(args).id;
+    childDownloadProcess.forEach((item,index)=>{
+        if(item.downloadId == deleteId){
+            if (typeof(item.pid)==='number') {
+                try{
+                    process.kill(item.pid);
+                }catch(e){
+                    
+                }
+                childDownloadProcess.splice(index,1);
+            }    
+        }
+    });
+});
 //下载
 ipcMain.on('downloadInfo', async (evt, args) => {
     let fork = require('child_process').fork;
@@ -231,6 +246,8 @@ ipcMain.on('downloadInfo', async (evt, args) => {
             process.kill(child.pid);
         } catch (e) { }
     })
+    child.downloadId = JSON.parse(args).id;
+    childDownloadProcess.push(child);
     child.send(JSON.parse(args));
 });
 
@@ -260,16 +277,41 @@ ipcMain.on('convertInfo', async (evt, args) => {
 //读取资源
 let getLocalData = function (dataPath) {
     return new Promise((resolve, rejects) => {
+        let count = 0;
+        if (fs.existsSync(dataPath)) {
+            let data = '';
+            try{
+                data = fs.readFileSync(dataPath);
+            }catch(e){
+            }
+            if(data){
+                resolve(data);
+            }
+        }
         let timmer = setInterval(() => {
-            if (fs.existsSync(dataPath)) {
-                resolve(fs.readFileSync(dataPath));
-                clearInterval(timmer);
+            count++;
+            if (count===100) {
+                rejects(false);
+            }else{
+                if (fs.existsSync(dataPath)) {
+                    let data = '';
+                    try{
+                        data = fs.readFileSync(dataPath);
+                    }catch(e){
+                    }
+                    if(data){
+                        resolve(data);
+                        clearInterval(timmer);
+                    }
+                }
+    
             }
         }, 100)
     })
 }
 //播放视频
 let m3u8utils = require('m3u8utils');
+const { ChildProcess } = require('child_process');
 ipcMain.on('play', async (evt, args) => {
     //启动http服务后打开窗口
     let movieInfo = JSON.parse(args);
@@ -301,9 +343,13 @@ ipcMain.on('play', async (evt, args) => {
                 }
                 if(fs.existsSync(`${__dirname}/player/${req.url}`)){
                     res.writeHead(200, { "Content-Type": contentType });
-                    let rstData = await getLocalData(`${__dirname}/player/${req.url}`);
-                    res.write(rstData);
-                    res.end();
+                    try{
+                        let rstData = await getLocalData(`${__dirname}/player/${req.url}`);
+                        res.write(rstData);
+                        res.end();    
+                    }catch(e){
+
+                    }
                 }else{
                     res.writeHead(404, { "Content-Type": contentType });
                     res.end();

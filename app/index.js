@@ -93,6 +93,7 @@
                 delItem:function(item){
                     //从数据库里删除
                     let rst = confirm('确定要删除吗？',['删除文件及任务','仅删除任务']);
+                    Y.electron.ipcRenderer.send('deleteProcess',JSON.stringify(item));
                     if(rst==1){
                         sqliteDB.deleteMovieItem(item);
                         let rst = this.list.splice(_.findIndex(this.list, { m3u8Address: item.m3u8Address }), 1);
@@ -133,9 +134,9 @@
                     //重新下载
                     let m3u8LocalPath = item.downloadPath + '/' + item.name + '/index.m3u8';
                     if(Y.fs.existsSync(m3u8LocalPath)){
-                        Y.electron.ipcRenderer.send('downloadInfo', JSON.stringify({ name: item.name, m3u8Url: m3u8LocalPath, destPath: item.downloadPath }));
+                        Y.electron.ipcRenderer.send('downloadInfo', JSON.stringify({ id:item.id, name: item.name, m3u8Url: m3u8LocalPath, destPath: item.downloadPath }));
                     }else{
-                        Y.electron.ipcRenderer.send('downloadInfo', JSON.stringify({ name: item.name, m3u8Url: item.m3u8Address, destPath: item.downloadPath }));
+                        Y.electron.ipcRenderer.send('downloadInfo', JSON.stringify({ id:item.id, name: item.name, m3u8Url: item.m3u8Address, destPath: item.downloadPath }));
                     }
                 },
                 addDownloadItem:function(){
@@ -163,7 +164,7 @@
                         layer.msg(hasDownloadArray[0].name+':'+ hasDownloadArray[0].m3u8Address+' 已经在下载列表中，请勿重复下载');
                         return;
                     };
-                    let moveInfo = {
+                    let movieInfo = {
                         name: this.addName,
                         m3u8Address: this.addM3u8Address,
                         progress: '0%',
@@ -174,10 +175,10 @@
                         isConvert:0,
                         isConverting:false
                     };
-                    this.list.unshift(moveInfo);
                     //写入数据库
-                    sqliteDB.movieInsert(moveInfo);
-                    Y.electron.ipcRenderer.send('downloadInfo',JSON.stringify({name:this.addName, m3u8Url: this.addM3u8Address, destPath:this.addDownloadPath}));
+                    movieInfo.id = sqliteDB.movieInsert(movieInfo);
+                    this.list.unshift(movieInfo);
+                    Y.electron.ipcRenderer.send('downloadInfo',JSON.stringify({id:movieInfo.id, name:this.addName, m3u8Url: this.addM3u8Address, destPath:this.addDownloadPath}));
                     this.addName == '';
                     this.addM3u8Address == '';
                 },
@@ -226,20 +227,20 @@
                             layer.msg(hasDownloadArray[0].name+':'+ hasDownloadArray[0].m3u8Address+' 已经在下载列表中，请勿重复下载');
                             return;
                         };
-                        appM3u8.$data.list.unshift(movieInfo);
                         //写入数据库
-                        sqliteDB.movieInsert(movieInfo);
+                        movieInfo.id = sqliteDB.movieInsert(movieInfo);
+                        appM3u8.$data.list.unshift(movieInfo);
                         if(movieInfo.autoDownLoad){ //开启下载
-                            Y.electron.ipcRenderer.send('downloadInfo',JSON.stringify({name:movieInfo.name, m3u8Url: movieInfo.m3u8Address, destPath:movieInfo.downloadPath}));
+                            Y.electron.ipcRenderer.send('downloadInfo',JSON.stringify({id:movieInfo.id, name:movieInfo.name, m3u8Url: movieInfo.m3u8Address, destPath:movieInfo.downloadPath}));
                         }
                     },
                     redownload:function(item){
                         //重新下载
                         let m3u8LocalPath = item.downloadPath + '/' + item.name + '/index.m3u8';
                         if(Y.fs.existsSync(m3u8LocalPath)){
-                            Y.electron.ipcRenderer.send('downloadInfo', JSON.stringify({ name: item.name, m3u8Url: m3u8LocalPath, destPath: item.downloadPath }));
+                            Y.electron.ipcRenderer.send('downloadInfo', JSON.stringify({id:item.id, name: item.name, m3u8Url: m3u8LocalPath, destPath: item.downloadPath }));
                         }else{
-                            Y.electron.ipcRenderer.send('downloadInfo', JSON.stringify({ name: item.name, m3u8Url: item.m3u8Address, destPath: item.downloadPath }));
+                            Y.electron.ipcRenderer.send('downloadInfo', JSON.stringify({id:item.id, name: item.name, m3u8Url: item.m3u8Address, destPath: item.downloadPath }));
                         }
                     }
 
@@ -367,7 +368,7 @@
                                 if(overMovie.length>0){//如果已经存在勿重复添加
                                     layer.msg(overMovie[0].name + ':' + overMovie[0].m3u8Address + ' 已经在下载列表中，请勿重复下载');
                                 }else{
-                                    sqliteDB.movieInsert(movieInfo);
+                                    movieInfo.id = sqliteDB.movieInsert(movieInfo);
                                     appM3u8.$data.list.unshift(movieInfo);
                                 }
                             }else{
