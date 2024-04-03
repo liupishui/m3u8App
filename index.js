@@ -18,9 +18,12 @@ electronRemote.initialize();
 //console.log(ocrcheckcode)
 let newWin = '';
 let tray = null;
-app.disableHardwareAcceleration();//解决32位系统黑屏问题
+let arch = process.arch === 'x64' || process.env.hasOwnProperty('PROCESSOR_ARCHITEW6432') ? 'x64' : 'ia32';
+if(arch=='ia32'){
+    app.disableHardwareAcceleration();//解决32位系统黑屏问题
+}
 app.whenReady().then(() => {
-    electron.shell.openExternal('https://www.qk6080.com');
+    electron.shell.openExternal('http://www.qk6080.com');
     loadMainProgram();
     app.on('activate', function () {
         // On macOS it's common to re-create a window in the app when the
@@ -66,7 +69,7 @@ app.allowRendererProcessReuse = false;
 //设置开机启动结束
 function loadMainProgram() {
     //创建窗口
-    let mainWindow = createWindow(__dirname + `/app/index.html`, {width:961, easyClose:false, openDevTools:true });
+    let mainWindow = createWindow(__dirname + `/app/index.html`, {width:961, easyClose:false, openDevTools:false });
     //createWindow(`http://192.168.1.200:5698/index.html`);
     //createWindow(`http://a.zbjiaheng.cn/caiji/default.aspx`);
     
