@@ -4,11 +4,13 @@
 
 npm 8.3.0
 
-electron 16.0.5 
+electron: 29.1.6
 
-node 16.9.1
+node 20.9.0
 
 ### node-gyp
+
+10.1.0
 
 安装
 
@@ -60,6 +62,8 @@ https://www.npmjs.com/package/electron-releases
 npm rebuild --runtime=electron --target=<electron version> --disturl=https://atom.io/download/atom-shell --abi=76
 
 rebuild因为网络失败后，可重试或修改参数--disturl --disturl=https://npmmirror.com/mirrors/atom-shell
+
+https://cdn.npmmirror.com/binaries/atom-shell
 
 终极命令，统一所有包的abi版本
 
@@ -115,3 +119,9 @@ C:\Users\Administrator\AppData\Local\electron\Cache
 
 `
 
+
+##单个module编译，如better-sqlite3
+
+```npm install @electron/rebuild```安装最新@electron/rebuild并将node-gyp更新到最新
+
+切换到项目根目录```./node_modules/.bin/electron-rebuild -m ./node_modules/better-sqlite3```

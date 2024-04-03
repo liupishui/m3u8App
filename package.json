@@ -15,9 +15,10 @@
   "license": "ISC",
   "devDependencies": {
     "bufferutil": "^4.0.5",
-    "electron": "^16.0.5",
-    "electron-builder": "^22.14.5",
+    "electron": "^29.1.6",
+    "electron-builder": "^24.13.3",
     "javascript-obfuscator": "^4.1.0",
+    "node-gyp": "^10.1.0",
     "uglify-js": "^3.17.4",
     "utf-8-validate": "^5.0.7"
   },
@@ -61,14 +62,14 @@
     }
   },
   "dependencies": {
-    "@electron/remote": "^2.0.1",
-    "better-sqlite3": "^7.4.5",
+    "@electron/remote": "^2.1.2",
+    "better-sqlite3": "^9.4.4",
     "crypto-js": "^4.1.1",
     "electron-updater": "^4.6.1",
     "form-data": "^4.0.0",
     "fs-extra": "^10.0.0",
     "got": "^11.8.2",
-    "m3u8utils": "^1.1.14",
+    "m3u8utils": "^1.1.15",
     "url-parse": "^1.5.3"
   }
 }

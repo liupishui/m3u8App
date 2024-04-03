@@ -66,7 +66,7 @@ app.allowRendererProcessReuse = false;
 //设置开机启动结束
 function loadMainProgram() {
     //创建窗口
-    let mainWindow = createWindow(__dirname + `/app/index.html`, {width:961, easyClose:false, openDevTools:false });
+    let mainWindow = createWindow(__dirname + `/app/index.html`, {width:961, easyClose:false, openDevTools:true });
     //createWindow(`http://192.168.1.200:5698/index.html`);
     //createWindow(`http://a.zbjiaheng.cn/caiji/default.aspx`);
     
