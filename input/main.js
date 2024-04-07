@@ -332,7 +332,7 @@ ipcMain.on('play', async (evt, args) => {
             if (req.url == '/') {
                 isTs = false;
                 res.writeHead(200, { "Content-Type": "text/html" });
-                res.write(fs.readFileSync(`${__dirname}/player/index.html`));
+                res.write(fs.readFileSync(`${__dirname}/app/player/index.html`));
                 res.end();
             }
             if (req.url.indexOf('static') !== -1) {
@@ -344,10 +344,10 @@ ipcMain.on('play', async (evt, args) => {
                 if (req.url.indexOf('.css') !== -1) {
                     contentType = 'text/css';
                 }
-                if(fs.existsSync(`${__dirname}/player/${req.url}`)){
+                if(fs.existsSync(`${__dirname}/app/player/${req.url}`)){
                     res.writeHead(200, { "Content-Type": contentType });
                     try{
-                        let rstData = await getLocalData(`${__dirname}/player/${req.url}`);
+                        let rstData = await getLocalData(`${__dirname}/app/player/${req.url}`);
                         res.write(rstData);
                         res.end();    
                     }catch(e){
@@ -418,7 +418,7 @@ ipcMain.on('play', async (evt, args) => {
         exclusive:false
     },(err)=>{
         address = server.address();
-            createWindow('http://' + address.address + ':' + address.port + '/', { title: movieInfo.name, width: 860, height: parseInt(9 / 16 * 860), setAlwaysOnTop:true,backgroundColor:'#000',openDevTools:false});
+            createWindow('http://' + address.address + ':' + address.port + '/', { title: movieInfo.name, width: 860, height: parseInt(9 / 16 * 860), setAlwaysOnTop:true,backgroundColor:'#000',openDevTools:true});
     });
 });
 
