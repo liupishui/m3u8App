@@ -2,14 +2,16 @@
   "name": "m3u8app",
   "version": "1.2.2",
   "description": "m3u8Downloader",
-  "main": "index.js",
+  "main": "output/main.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "start": "chcp 65001 & electron index.js",
-    "pack": "electron-builder --win --ia32 --x64",
+    "start": "chcp 65001 & electron ./input/main.js",
+    "compile": "chcp 65001 & electron ./pack/electron-main.js",
+    "compileRun": "npm run compile & electron .",
     "pack64": "electron-builder --win --x64",
-    "pack32": "electron-builder --win --ia32",
-    "dist": "electron-builder"
+    "compilePack64": "npm run compile & npm run pack64",
+    "startPro": "chcp 65001 & electron .",
+    "debugPro": "node pack/debug.js",
+    "compilePack64Debug": "npm run compilePack64 && npm run debugPro"
   },
   "author": "刘丕水",
   "license": "ISC",
@@ -22,15 +24,41 @@
     "uglify-js": "^3.17.4",
     "utf-8-validate": "^5.0.7"
   },
+  "dependencies": {
+    "@electron/remote": "^2.1.2",
+    "better-sqlite3": "^9.4.4",
+    "bindings": "^1.5.0",
+    "crypto-js": "^4.1.1",
+    "electron-updater": "^4.6.1",
+    "form-data": "^4.0.0",
+    "fs-extra": "^10.0.0",
+    "got": "^11.8.2",
+    "jsmin2": "^1.2.1",
+    "m3u8utils": "^1.1.15",
+    "url-parse": "^1.5.3"
+  },
   "build": {
     "appId": "com.qk6080",
     "npmRebuild": false,
-    "beforePack": "./before_asar.js",
     "asar": {
       "smartUnpack": true
     },
+    "extraResources": [
+      {
+        "from": "./output/extraResources/",
+        "to": "unpacked/output/extraResources/"
+      }
+    ],
     "files": [
       "**/*",
+      "!**/*.map",
+      "!input/**",
+      "!pack/**",
+      "!neon_demo/**",
+      "!rust/**",
+      "!jsFiles.txt",
+      "!README.MD",
+      "!package-lock.json",
       "!**/node_modules/*/{CHANGELOG.md,README.md,README,readme.md,readme}",
       "!**/node_modules/*/{test,__tests__,tests,powered-test,example,examples}",
       "!**/node_modules/*.d.ts",
@@ -43,15 +71,16 @@
       "!**/{appveyor.yml,.travis.yml,circle.yml}",
       "!**/{npm-debug.log,yarn.lock,.yarn-integrity,.yarn-metadata.json}"
     ],
+    "beforePack": "./pack/before_asar.js",
+    "productName": "m3u8下载器",
     "directories": {
       "output": "./dist"
     },
-    "productName": "m3u8下载器",
     "mac": {
       "category": "your.app.category.type"
     },
     "win": {
-      "icon": "app/img/icon.ico",
+      "icon": "output/app/img/icon.ico",
       "requestedExecutionLevel": "highestAvailable",
       "target": "nsis",
       "compression": "maximum",
@@ -60,17 +89,5 @@
         "url": "http://192.168.1.106:1001/download/"
       }
     }
-  },
-  "dependencies": {
-    "@electron/remote": "^2.1.2",
-    "better-sqlite3": "^9.4.4",
-    "bindings": "^1.5.0",
-    "crypto-js": "^4.1.1",
-    "electron-updater": "^4.6.1",
-    "form-data": "^4.0.0",
-    "fs-extra": "^10.0.0",
-    "got": "^11.8.2",
-    "m3u8utils": "^1.1.15",
-    "url-parse": "^1.5.3"
   }
 }

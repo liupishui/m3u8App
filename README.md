@@ -125,3 +125,9 @@ C:\Users\Administrator\AppData\Local\electron\Cache
 ```npm install @electron/rebuild```安装最新@electron/rebuild并将node-gyp更新到最新
 
 切换到项目根目录```./node_modules/.bin/electron-rebuild -m ./node_modules/better-sqlite3```
+
+##better-sqlite3编译
+
+切换到 better-sqlite3模块目录,执行下面的命令
+```npx --no-install prebuild -r electron -t 16.0.0 -t 17.0.0 -t 18.0.0 -t 19.0.0 -t 20.0.0 -t 21.0.0 -t 22.0.0 -t 23.0.0 -t 24.0.0 -t 25.0.0 -t 26.0.0 -t 27.0.0 -t 28.0.0 -t 29.0.0 --include-regex 'better_sqlite3.node$'```
+

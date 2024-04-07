@@ -1,3 +1,7 @@
+let path = require('path'),fs=require('fs');
+let __dirname_app = path.dirname(__dirname).replace(/\\/g,'/')+'/';
+require('electron').webFrame.executeJavaScript('window.__dirname_app = "' + __dirname_app + '"');
+
 //解决页面内alert/confirm后 input无法获得焦点
 window.alert = function (message) {
     var options = {

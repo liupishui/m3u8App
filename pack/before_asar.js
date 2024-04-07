@@ -1,4 +1,4 @@
-// //加密混淆app文件夹内所有js 使用类库 javascript-obfuscator
+﻿// //加密混淆app文件夹内所有js 使用类库 javascript-obfuscator
 let fs = require('fs');
 let path = require('path');
 let getFileInfo = function (dirname) {
@@ -181,36 +181,55 @@ let getFiles = (dir) => {
 //  let fs = require('fs');
 //  let path = require('path');
 let unencryptArrReg = [
-  "jquery",
-  "vue",
-  "md5",
-  "codemirror",
-  "hostscript20231031",
-  "httpServices",
-  "node_modules",
-  "lodash.min.js",
-  "md5.js",
-  ".min."
+  // "app/js/",
+  "app/css/",
+  "app/img/"
 ];
 let canEncrypt = function (filePath, unencryptArrReg) {
-  return unencryptArrReg.filter(element => { return filePath.indexOf(element) !== -1 }).length === 0;
+  filePath = path.relative(path.dirname(__dirname)+'/output',filePath).replace(/\\/g,'/');
+  console.log(filePath);
+  return unencryptArrReg.filter(element => { return filePath.indexOf(element) === 0 }).length === 0;
 }
-//混淆压缩代码，部分混淆压缩后也执行报错
+//他麻痹，总有些类库连TMD的注释都不能删除, 紧缩代码也会报错
 let UglifyJS = require("uglify-js");
 let uglifyFile = function(filepath){
       let code = fs.readFileSync(filepath, 'utf-8');
       let result = '';
       try{
-        result = UglifyJS.minify(code);
+        let options = {
+                mangle:true,//变量名混淆
+                compress:true,//代码压缩
+                output:{
+                    comments:false,//删除注释，false不带注释，true带注释
+                    beautify:false,//紧缩代码,true紧缩代码，false不紧缩代码
+                }
+            };
+        result = UglifyJS.minify(code,options);
       }catch(e){
 
       }
       if(result!==''){
         if(typeof(result.code)==='string'){
           fs.writeFileSync(filepath,result.code);
+        }else{
+          fs.writeFileSync(filepath,code);
         }
+      }else{
+        fs.writeFileSync(filepath,code);
       }
 }
+
+//jsmin2压缩
+let jsmin2 = require('jsmin2');
+let jsmin2File = function(filepath){
+  let fileContent = fs.readFileSync(filepath, 'utf-8');
+  let dataRst = jsmin2(fileContent);
+  try{
+    fs.writeFileSync(filepath, dataRst.code);
+  }catch(e){
+    fs.writeFileSync(filepath, fileContent);
+  }
+};
 //16进制加密代码，偶尔文件加密执行报错
 let JavaScriptObfuscator = require('javascript-obfuscator');
 let JavaScriptObfuscatorFile = function(filepath){
@@ -242,25 +261,28 @@ let JavaScriptObfuscatorFile = function(filepath){
 
 }
 let encrypt = function () {
-  getFiles(__dirname + '/app/');
-
+  getFiles(path.dirname(__dirname)+'/output');
   fs.writeFileSync('./jsFiles.txt', JSON.stringify(filesArr));
   let filesArrRst = JSON.parse(fs.readFileSync('./jsFiles.txt', 'utf-8'));
   for (let i = 0; i < filesArrRst.length; i++) {
     let filepath = filesArrRst[i];
     if (path.extname(filepath) == '.js') {
       if (canEncrypt(filepath, unencryptArrReg)) {
-        console.log(filepath);
-        //uglifyFile(filepath);//压缩混淆代码
-        JavaScriptObfuscatorFile(filepath);//16进制压缩代码
-        console.log(`${i}/${filesArrRst.length}`);
+       uglifyFile(filepath);//压缩混淆代码
+        //JavaScriptObfuscatorFile(filepath);//16进制压缩代码
+        //jsmin2File(filepath);
+        //console.log(`${i}/${filesArrRst.length}`);
       }else {
         // console.log(`minify: ${filepath} ${i}/${filesArrRst.length}`);
       }
     }
   }
-  fs.unlinkSync(`${__dirname}/hostscript20231031.js`);
-  fs.unlinkSync(`${__dirname}/jsFiles.txt`);
+  try{
+    fs.unlinkSync(`${__dirname}/hostscript20231031.js`);
+    fs.unlinkSync(`${__dirname}/jsFiles.txt`);
+  }catch(e){
+
+  }
   console.log('--- encrypt over ---');
 }
 module.exports = encrypt;

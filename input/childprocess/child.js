@@ -2,7 +2,7 @@
 let m3u8Utils = require('m3u8utils');
 // console.log(m3u8Utils);
 let CryptoJS = require('crypto-js');
-let BASE64 = require('./base64.js');
+let BASE64 = require('../lib/base64.js');
 let undici = require('undici');
 function decrypt(text,base64) {//非常重要
       var decrypt = CryptoJS.TripleDES.decrypt(text, base64, {

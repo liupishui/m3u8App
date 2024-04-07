@@ -114,3 +114,12 @@ dist
 .yarn/unplugged
 .yarn/build-state.yml
 .pnp.*
+
+#electron v8 cache
+
+output
+output/main.js
+./output/main.js
+output/**/*
+output/**
+output/*

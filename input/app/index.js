@@ -1,5 +1,5 @@
         //读取历史信息
-        let sqlite = nodeRequire('./js/sqlite.js');
+        let sqlite = nodeRequire('../lib/sqlite.js');
         let sqliteDB = new sqlite();
         let dataList = sqliteDB.movieGetAll();
         let m3u8App = {

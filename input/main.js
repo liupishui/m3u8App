@@ -69,12 +69,12 @@ app.allowRendererProcessReuse = false;
 //设置开机启动结束
 function loadMainProgram() {
     //创建窗口
-    let mainWindow = createWindow(__dirname + `/app/index.html`, {width:961, easyClose:false, openDevTools:false });
+    let mainWindow = createWindow(__dirname + `/app/index.html`, {width:961, easyClose:false, openDevTools:true });
     //createWindow(`http://192.168.1.200:5698/index.html`);
     //createWindow(`http://a.zbjiaheng.cn/caiji/default.aspx`);
     
     //APP自动升级
-    let appAutoUpate = require(__dirname + '/app/js/appAutoUpdate.js');
+    let appAutoUpate = require(__dirname + '/lib/appAutoUpdate.js');
     new appAutoUpate(ipcMain,mainWindow);
 }
 
@@ -92,7 +92,7 @@ function createWindow(URL,config) {
         setAlwaysOnTop:false,//默认不置顶
         openDevTools:false,//是否启用调试工具
         backgroundColor:'#fff',
-        preload:`${__dirname}/background.js`,
+        preload:`${__dirname}/preload/preload.js`,
         isNeverShow:false,//永远不显示窗口
     }
     var config = {...defaultConfig,...config}
@@ -225,7 +225,7 @@ ipcMain.on('deleteProcess',async (evt,args)=>{
 //下载
 ipcMain.on('downloadInfo', async (evt, args) => {
     let fork = require('child_process').fork;
-    let child = fork(`${__dirname}/child.js`);
+    let child = fork(`${__dirname}/childprocess/child.js`);
     child.on('message', function (msg) {
         try{
             if(msg.errorInfo.code){
@@ -257,7 +257,7 @@ ipcMain.on('downloadInfo', async (evt, args) => {
 //视频转换mp4
 ipcMain.on('convertInfo', async (evt, args) => {
     let fork = require('child_process').fork;
-    let child = fork(`${__dirname}/child_convert.js`);
+    let child = fork(`${__dirname}/childprocess/child_convert.js`);
     child.on('message', function (msg) {
         try {
             windowsAll[0].send('convert', JSON.stringify(msg));
@@ -424,7 +424,7 @@ ipcMain.on('play', async (evt, args) => {
 
 //http页面请求代理
 ipcMain.on('getPageContent',async(event,args)=>{
-   let win = createWindow(args,{preload:`${__dirname}/background_getPageContent.js`,openDevTools:false, isNeverShow:true});
+   let win = createWindow(args,{preload:`${__dirname}/preload/background_getPageContent.js`,openDevTools:false, isNeverShow:true});
    win.webContents.once('did-fail-load',function(err){
         event.sender.send('getPageContentRst',JSON.stringify({isErr:true,url:args,data:''}));
         try{
