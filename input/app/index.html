@@ -24,7 +24,8 @@
             os: nodeRequire('os'),
             net: nodeRequire('net'),
             m3u8utils:nodeRequire('m3u8utils'),
-            electronRemote:nodeRequire('@electron/remote')
+            electronRemote:nodeRequire('@electron/remote'),
+            puppeteer:nodeRequire('puppeteer')
         }
         const got = nodeRequire('got');
         let gotRet = async function(url){

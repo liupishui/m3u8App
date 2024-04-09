@@ -36,7 +36,8 @@
     "jsmin2": "^1.2.1",
     "m3u8utils": "^1.1.15",
     "rimraf": "^5.0.5",
-    "url-parse": "^1.5.3"
+    "url-parse": "^1.5.3",
+    "puppeteer":"22.6.3"
   },
   "build": {
     "appId": "com.qk6080",
