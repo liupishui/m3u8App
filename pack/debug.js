@@ -3,7 +3,7 @@ const { spawn } = require('child_process');
 // 指定 Fet 应用程序的路径
 let homedir = require('os').homedir();
 let path = require('path');
-const ProductPath = `${path.dirname(__dirname)}/dist/win-unpacked/electron_v8.exe`;
+const ProductPath = `${path.dirname(__dirname)}/dist/win-unpacked/m3u8下载器.exe`;
 
 // 创建一个子进程并运行 Fet 应用程序
 const ProductProcess = spawn(ProductPath,[`--inspect=9229`,`--remote-debugging-port=9230`]);

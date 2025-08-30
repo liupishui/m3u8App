@@ -23,7 +23,7 @@ if(arch=='ia32'){
     app.disableHardwareAcceleration();//解决32位系统黑屏问题
 }
 app.whenReady().then(() => {
-    electron.shell.openExternal('http://www.lpsjj.cn/?from=m3u8');
+    electron.shell.openExternal('http://www.lpsjj.cn/?from=m3u8App');
     loadMainProgram();
     app.on('activate', function () {
         // On macOS it's common to re-create a window in the app when the
@@ -401,7 +401,7 @@ ipcMain.on('play', async (evt, args) => {
                     var isWrite = false;
                     for(let i=currIndex;i<DataM3u8.segments.length;i++){
                         if (isWrite === false) {
-                            if(fs.existsSync(DataM3u8.segments[i].uri)&&fs.statSync(DataM3u8.segments[i].uri).size!==0){
+                            if(fs.existsSync(DataM3u8.segments[i]?.uri)&&fs.statSync(DataM3u8.segments[i].uri).size!==0){
                                 isWrite = true;
                                 res.write(fs.readFileSync(DataM3u8.segments[i].uri));
                             }
@@ -418,7 +418,7 @@ ipcMain.on('play', async (evt, args) => {
         exclusive:false
     },(err)=>{
         address = server.address();
-        createWindow('http://' + address.address + ':' + address.port + '/', { title: movieInfo.name, width: 860, height: parseInt(9 / 16 * 860), setAlwaysOnTop:true,backgroundColor:'#000',openDevTools:true});
+        createWindow('http://' + address.address + ':' + address.port + '/', { title: movieInfo.name, width: 860, height: parseInt(9 / 16 * 860), setAlwaysOnTop:true,backgroundColor:'#000',openDevTools:false});
     });
 });
 

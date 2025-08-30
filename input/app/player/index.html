@@ -36,7 +36,7 @@
       screenshot: true,
       hotkey: true,
       preload: 'auto',
-      logo: 'logo.png',
+      //logo: 'logo.png',
       volume: 0.7,
       mutex: true,
       video: {
@@ -70,12 +70,12 @@
         //     navigator.clipboard.writeText(dp.video.currentSrc)
         //   }
         // },
-        // {
-        //   text: '画中画模式',
-        //   click: () => {
-        //     dp.video.requestPictureInPicture()
-        //   }
-        // },
+        {
+          text: '画中画模式',
+          click: () => {
+            dp.video.requestPictureInPicture()
+          }
+        },
         // {
         //   text: '在浏览器中打开',
         //   click: () => {
