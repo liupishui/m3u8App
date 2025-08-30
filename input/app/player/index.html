@@ -1,26 +1,111 @@
 <!DOCTYPE html>
 <html>
+
 <head>
-    <meta charset="UTF-8">
-    <style>
-        body,html{margin:0;padding:0;}
-    </style>
+  <meta charset="UTF-8">
+  <script>
+    window.nodeRequire = require;
+    delete window.require;
+    delete window.exports;
+    delete window.module;
+  </script>
+  <script>
+    let electronRemote = nodeRequire('@electron/remote');
+  </script>
+  <style>
+    body,
+    html {
+      margin: 0;
+      padding: 0;
+    }
+  </style>
 </head>
+
 <body>
-    <div id="nihao" style="width:100%;height:100%;position:absolute;background:#000;z-index:1;">
-    </div>
-    <script src="/static/js/hls.min.js"></script>
-    <script src="/static/js/DPlayer.min.js"></script>
-    <script type="text/javascript">
-        new DPlayer({
-            container: document.getElementById('nihao'),
-            autoplay:true,
-            theme:'#01dc1c',
-            type:'normal',
-            video: {
-                url: '/index_new.m3u8'
-            }
-        });
-    </script>
+  <div id="dplayer" style="width:100%;height:100%;position:absolute;background:#000;z-index:1;">
+  </div>
+  <script src="/static/js/hls.min.js"></script>
+  <script src="/static/js/DPlayer.min.js"></script>
+  <script type="text/javascript">
+    const dp = new DPlayer({
+      container: document.getElementById('dplayer'),
+      autoplay: true,
+      theme: '#01dc1c',
+      loop: true,
+      lang: 'zh-cn',
+      screenshot: true,
+      hotkey: true,
+      preload: 'auto',
+      logo: 'logo.png',
+      volume: 0.7,
+      mutex: true,
+      video: {
+        url: '/index_new.m3u8',
+        // pic: 'dplayer.png',
+        // thumbnails: 'thumbnails.jpg',
+        type: 'auto',
+      },
+    //   subtitle: {
+    //     url: 'dplayer.vtt',
+    //     type: 'webvtt',
+    //     fontSize: '25px',
+    //     bottom: '10%',
+    //     color: '#b7daff',
+    //   },
+    //   danmaku: {
+    //     id: '9E2E3368B56CDBB4',
+    //     api: 'https://api.prprpr.me/dplayer/',
+    //     token: 'tokendemo',
+    //     maximum: 1000,
+    //     addition: ['https://api.prprpr.me/dplayer/v3/bilibili?aid=4157142'],
+    //     user: 'DIYgod',
+    //     bottom: '15%',
+    //     unlimited: true,
+    //     speedRate: 0.5,
+    //   },
+      contextmenu: [
+        // {
+        //   text: '复制视频地址',
+        //   click: () => {
+        //     navigator.clipboard.writeText(dp.video.currentSrc)
+        //   }
+        // },
+        // {
+        //   text: '画中画模式',
+        //   click: () => {
+        //     dp.video.requestPictureInPicture()
+        //   }
+        // },
+        // {
+        //   text: '在浏览器中打开',
+        //   click: () => {
+        //     window.open(dp.video.currentSrc)
+        //   }
+        // }
+        {
+          text: '复制视频地址',
+          click: () => {
+            navigator.clipboard.writeText(window.location.href);
+          }
+        },
+        {
+          text: '在浏览器中打开',
+          click: () => {
+            electronRemote.shell.openExternal(window.location.href);
+          }
+        }
+      ],
+    //   highlight: [{
+    //       time: 20,
+    //       text: '这是第 20 秒',
+    //     },
+    //     {
+    //       time: 120,
+    //       text: '这是 2 分钟',
+    //     },
+    //   ],
+    });
+  </script>
 </body>
+
 </html>

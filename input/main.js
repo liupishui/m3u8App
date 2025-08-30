@@ -23,7 +23,7 @@ if(arch=='ia32'){
     app.disableHardwareAcceleration();//解决32位系统黑屏问题
 }
 app.whenReady().then(() => {
-    electron.shell.openExternal('http://www.qk6080.com');
+    electron.shell.openExternal('http://www.lpsjj.cn/?from=m3u8');
     loadMainProgram();
     app.on('activate', function () {
         // On macOS it's common to re-create a window in the app when the
@@ -163,7 +163,7 @@ function createWindow(URL,config) {
             }
         },//我们需要在这里有一个真正的退出（这里直接强制退出）
     ])
-    tray.setToolTip('qk6080下载器')
+    tray.setToolTip('m3u8下载器')
     tray.setContextMenu(contextMenu)
     tray.on('click', () => { //我们这里模拟桌面程序点击通知区图标实现打开关闭应用的功能
         newWin.isVisible() ? newWin.hide() : newWin.show()
@@ -418,7 +418,7 @@ ipcMain.on('play', async (evt, args) => {
         exclusive:false
     },(err)=>{
         address = server.address();
-            createWindow('http://' + address.address + ':' + address.port + '/', { title: movieInfo.name, width: 860, height: parseInt(9 / 16 * 860), setAlwaysOnTop:true,backgroundColor:'#000',openDevTools:false});
+        createWindow('http://' + address.address + ':' + address.port + '/', { title: movieInfo.name, width: 860, height: parseInt(9 / 16 * 860), setAlwaysOnTop:true,backgroundColor:'#000',openDevTools:true});
     });
 });
 

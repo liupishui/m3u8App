@@ -2,6 +2,16 @@
         let sqlite = nodeRequire('../lib/sqlite.js');
         let sqliteDB = new sqlite();
         let dataList = sqliteDB.movieGetAll();
+        let currentWebContents = Y.electronRemote.getCurrentWebContents();
+        $(window,document).on('keyup',function(e){
+            if(e.keyCode==123){
+                if (currentWebContents.isDevToolsOpened()) {
+                    currentWebContents.closeDevTools();
+                }else{
+                    currentWebContents.openDevTools()
+                }
+            };
+        });
         let m3u8App = {
             data(){
                 return {

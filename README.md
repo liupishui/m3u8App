@@ -120,6 +120,8 @@ C:\Users\Administrator\AppData\Local\electron\Cache
 `
 
 
+node version v20.9.0
+
 ##单个module编译，如better-sqlite3
 
 ```npm install @electron/rebuild```安装最新@electron/rebuild并将node-gyp更新到最新

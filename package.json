@@ -1,6 +1,6 @@
 {
   "name": "m3u8app",
-  "version": "1.2.2",
+  "version": "1.2.3",
   "description": "m3u8Downloader",
   "main": "output/main.js",
   "scripts": {
@@ -25,6 +25,25 @@
     "utf-8-validate": "^5.0.7"
   },
   "dependencies": {
+    "lines-and-columns":"1.2.4",
+    "json-parse-even-better-errors":"2.3.1",
+    "is-arrayish":"0.2.1",
+    "error-ex":"1.3.1",
+    "cosmiconfig":"8.2.0",
+    "through":"2.3.8",
+    "unbzip2-stream":"1.4.3",
+    "netmask":"2.0.2",
+    "acorn-walk":"8.2.0",
+    "vm2":"3.9.19",
+    "escodegen":"1.9.0",
+    "degenerator":"4.0.3",
+    "pac-resolver":"6.0.1",
+    "basic-ftp":"5.0.3",
+    "get-uri":"6.0.1",
+    "pac-proxy-agent":"6.0.3",
+    "proxy-from-env":"1.1.0",
+    "proxy-agent":"6.2.1",
+    "ws":"8.13.0",
     "@electron/remote": "^2.1.2",
     "better-sqlite3": "^9.4.4",
     "bindings": "^1.5.0",
@@ -40,7 +59,7 @@
     "puppeteer":"22.6.3"
   },
   "build": {
-    "appId": "com.qk6080",
+    "appId": "cn.lpsjj",
     "npmRebuild": false,
     "asar": {
       "smartUnpack": true
