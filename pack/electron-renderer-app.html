@@ -13,7 +13,7 @@
     </script>
 </head>
 <body>
-    <script src="./input/app/jquery.js"></script>
+    <!-- <script src="./jquery.js"></script> -->
     <script type="text/javascript">
         let electronRemote = nodeRequire('@electron/remote');
         const fs = nodeRequire('fs')
@@ -23,6 +23,7 @@
         let mkLoaderJscFile = nodeRequire('./mkLoaderJscFile');
         // 这个文件是在 electorn-main.js 创建的浏览器窗口中运行的。
         ipcRenderer.on('compileOption',(event,args)=>{
+            console.log(args);
             fs.writeFileSync(args.destJscPath, compile(args.orgPath, args.inputPath, args.filesCat));
             mkLoaderJscFile(args.destJscPath, args.orgPath,args.outputPath);
             console.log(args);
